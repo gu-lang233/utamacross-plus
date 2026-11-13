@@ -1,0 +1,64 @@
+using FlatBuffers;
+using System.Collections.Generic;
+
+public class JBFGONALAMG
+{
+	public int PPFNGGCBJKC_id { get; set; } // 0x8 FDGEMCPHJCB DEMEPMAEJOO_get_id HIGKAIDMOKN_set_id
+	public int PLALNIIBLOF_en { get; set; } // 0xC DFMNDOMAPAB JPCJNLHHIPE_get_en JJFJNEJLBDG_set_en
+	public int CBDOEDKIOJK_ev { get; set; } // 0x10 CENBLPHOLKK COMDLMJJFFN_get_ev MJNJNAHIJCO_set_ev
+	public int MGPEOHKLOEP { get; set; } // 0x14 NIPOMPPPKNC AIMHKENDHJE_get_ CGBPBCBKICD_set_
+	public int LFAFFICDFMJ_Done { get; set; } // 0x18 JFPEKCBLODF ACFLKJFKHEM_get_Done CNNAFLCILJD_set_Done
+	public int HANMDEBPBHG_pic { get; set; } // 0x1C IMDBPCNAOOE EFGGIMOPNMG_get_pic PNGGKPFDKMA_set_pic
+	public string IPBHCLIHAPG_Msg { get; set; } // 0x20 PGDNLLBNAFF CBMCOGPJADM_get_Msg BAIGLALPKDE_set_Msg
+	public string ADCMNODJBGJ_title { get; set; } // 0x24 PDOIKFFAKNG AJDDKABOOLK_get_title GHAHAGNIELN_set_title
+	public int NHBLDIPBHNF_pg { get; set; } // 0x28 HEJBEEJPNPG HOMBHFADDNG_get_pg FIEMLIDBMID_set_pg
+	public int GENGOHFLGLG { get; set; } // 0x2C ODDKKPMCKKF IHAADJGCAOC_get_ OHKAFBKODBF_set_
+	public int OAAMGLOGJNN { get; set; } // 0x30 NFPFLOEPMCP FEFFMEDIIAD_get_ LJKBOEIPEJK_set_
+	public int[] KPECMLFDLOI_pri { get; set; } // 0x34 CIGDCGJELBI ILFJIGDCGBK_get_pri DOGEFDDMBDM_set_pri
+	public int HBDKKPIOFND { get; set; } // 0x38 OGKOJFHINBG ANFEBLIOIKL_get_ MHEGKAFIFEG_set_
+	public int PDMJBLLHICB { get; set; } // 0x3C ABHJIMGCKMN GOFNCLKNNCB_get_ IHOCNEBCIOB_set_
+	public int IJEKNCDIIAE_mver { get; set; } // 0x40 FAHNCMHNFCG KJIMMIBDCIL_get_mver DMEGNOKIKCD_set_mver
+}
+public class DGLENODDACE
+{
+	public JBFGONALAMG[] KCCHMPEPAII { get; set; } // 0x8 BAHLFKIMFPN BKKMAGLGBDH_get_ JONDKPCHJFL_set_
+	public static DGLENODDACE HEGEKFMJNCC(byte[] NIODCJLINJN)// 0x1986248
+	{
+		ByteBuffer buffer = new ByteBuffer(NIODCJLINJN);
+		BGECCLJCLID res_readData_ = BGECCLJCLID.GetRootAsBGECCLJCLID(buffer);
+		DGLENODDACE res_data_ = new DGLENODDACE();
+
+		List<JBFGONALAMG> KCCHMPEPAII_list_ = new List<JBFGONALAMG>();
+		for(int KCCHMPEPAII_idx_ = 0; KCCHMPEPAII_idx_ < res_readData_.GLOAIMAJLCMLength; KCCHMPEPAII_idx_++)
+		{
+			HHBIKNLNLDF KCCHMPEPAII_readData_ = res_readData_.GetGLOAIMAJLCM(KCCHMPEPAII_idx_);
+			JBFGONALAMG KCCHMPEPAII_data_ = new JBFGONALAMG();
+
+			KCCHMPEPAII_data_.PPFNGGCBJKC_id = KCCHMPEPAII_readData_.BBPHAPFBFHK/*_id*/;
+			KCCHMPEPAII_data_.PLALNIIBLOF_en = KCCHMPEPAII_readData_.CFLMCGOJJJD/*_en*/;
+			KCCHMPEPAII_data_.CBDOEDKIOJK_ev = KCCHMPEPAII_readData_.AJBEKGHBAJO/*_ev*/;
+			KCCHMPEPAII_data_.MGPEOHKLOEP = KCCHMPEPAII_readData_.ALIHKGHHPMG;
+			KCCHMPEPAII_data_.LFAFFICDFMJ_Done = KCCHMPEPAII_readData_.FCEKAHGHJHF/*_Done*/;
+			KCCHMPEPAII_data_.HANMDEBPBHG_pic = KCCHMPEPAII_readData_.BLJLFEDLAME/*_pic*/;
+			KCCHMPEPAII_data_.IPBHCLIHAPG_Msg = KCCHMPEPAII_readData_.IAHNDJDBCAJ/*_Msg*/;
+			KCCHMPEPAII_data_.ADCMNODJBGJ_title = KCCHMPEPAII_readData_.AFJJKGBHFJP/*_title*/;
+			KCCHMPEPAII_data_.NHBLDIPBHNF_pg = KCCHMPEPAII_readData_.LNCMMHCDOJE/*_pg*/;
+			KCCHMPEPAII_data_.GENGOHFLGLG = KCCHMPEPAII_readData_.CNEMDDAGABM;
+			KCCHMPEPAII_data_.OAAMGLOGJNN = KCCHMPEPAII_readData_.NOGLKHEHLFA;
+			List<int> KPECMLFDLOI_list_ = new List<int>();
+			for(int KPECMLFDLOI_idx_ = 0; KPECMLFDLOI_idx_ < KCCHMPEPAII_readData_.CLKFDBKPOPLLength; KPECMLFDLOI_idx_++)
+			{
+				KPECMLFDLOI_list_.Add(KCCHMPEPAII_readData_.GetCLKFDBKPOPL(KPECMLFDLOI_idx_));
+			}
+			KCCHMPEPAII_data_.KPECMLFDLOI_pri = KPECMLFDLOI_list_.ToArray();
+
+			KCCHMPEPAII_data_.HBDKKPIOFND = KCCHMPEPAII_readData_.CPILHHGBKIH;
+			KCCHMPEPAII_data_.PDMJBLLHICB = KCCHMPEPAII_readData_.OPBFBAKKDCI;
+			KCCHMPEPAII_data_.IJEKNCDIIAE_mver = KCCHMPEPAII_readData_.OFMGALJGDAO/*_mver*/;
+			KCCHMPEPAII_list_.Add(KCCHMPEPAII_data_);
+		}
+		res_data_.KCCHMPEPAII = KCCHMPEPAII_list_.ToArray();
+
+		return res_data_;
+	}
+}
