@@ -16,6 +16,8 @@ namespace XeApp.Core
 		private GameObject gameManagerPrefab; // 0x10
 		private string mNextSceneName; // 0x18
 		private bool m_sceneLoadBoost;
+		private float m_enterLogAt;
+		private int m_enterFrames;
 
 		public static string prevSceneName { get { return mPrevSceneName; } } // get_prevSceneName 0x1D73458
 		public Action updateState { get; set; } // 0x14
@@ -37,6 +39,8 @@ namespace XeApp.Core
 			enableFade = true;
 			mNextSceneName = null;
 			updateState = this.UpdateEnter;
+			if(RuntimeSettings.CurrentSettings.LoadProfiling)
+				UnityEngine.Debug.Log("[UMO] Scene awake " + SceneManager.GetActiveScene().name + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 			SystemManager.Create(systemManagerPrefab);
 			GameManager.Create(gameManagerPrefab);
 			if(GetComponent<Camera>() != null)
@@ -67,6 +71,19 @@ namespace XeApp.Core
 		// // RVA: 0x1D7377C Offset: 0x1D7377C VA: 0x1D7377C Slot: 4
 		public void UpdateEnter()
 		{
+			// 场景进入阶段的每秒心跳：帧数 / 秒 能区分「按帧推进」和「真实工作量」。
+			if(RuntimeSettings.CurrentSettings.LoadProfiling)
+			{
+				m_enterFrames++;
+				if(m_enterLogAt <= 0f)
+					m_enterLogAt = Time.realtimeSinceStartup + 1f;
+				else if(Time.realtimeSinceStartup >= m_enterLogAt)
+				{
+					m_enterLogAt = Time.realtimeSinceStartup + 1f;
+					UnityEngine.Debug.Log("[UMO] Scene entering " + SceneManager.GetActiveScene().name + " frames=" + m_enterFrames + " t=" + Time.realtimeSinceStartup.ToString("F2"));
+				}
+			}
+
 			if(!DoUpdateEnter())
 				return;
 
