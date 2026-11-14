@@ -84,36 +84,6 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.KeepMenuIcons = b;
         });
 
-        AddToggleButton(ref y, "Graphics : high quality rendering", () =>
-        {
-            return RuntimeSettings.CurrentSettings.HighQualityRendering;
-        }, (bool b) =>
-        {
-            RuntimeSettings.CurrentSettings.HighQualityRendering = b;
-            XeApp.Core.AppQualitySetting.ApplyVisualEnhancements();
-        });
-        AddToggleButton(ref y, "Graphics : force high quality diva physics", () =>
-        {
-            return RuntimeSettings.CurrentSettings.HighQualityDivaPhysics;
-        }, (bool b) =>
-        {
-            RuntimeSettings.CurrentSettings.HighQualityDivaPhysics = b;
-        });
-        AddToggleButton(ref y, "Graphics : stage light boost", () =>
-        {
-            return RuntimeSettings.CurrentSettings.StageLightBoost;
-        }, (bool b) =>
-        {
-            RuntimeSettings.CurrentSettings.StageLightBoost = b;
-        });
-        AddToggleButton(ref y, "Graphics : live near clip 0.3", () =>
-        {
-            return RuntimeSettings.CurrentSettings.HighNearClip;
-        }, (bool b) =>
-        {
-            RuntimeSettings.CurrentSettings.HighNearClip = b;
-        });
-
         AddToggleButton(ref y, "Can skip unplayed song", () =>
         {
             return RuntimeSettings.CurrentSettings.CanSkipUnplayedSongs;
@@ -356,6 +326,36 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.UseTouchScreen = b;
         });
         #endif
+
+        AddToggleButton(ref y, "Graphics : high quality rendering", () =>
+        {
+            return RuntimeSettings.CurrentSettings.HighQualityRendering;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.HighQualityRendering = b;
+            XeApp.Core.AppQualitySetting.ApplyVisualEnhancements();
+        });
+        AddToggleButton(ref y, "Graphics : force high quality diva physics", () =>
+        {
+            return RuntimeSettings.CurrentSettings.HighQualityDivaPhysics;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.HighQualityDivaPhysics = b;
+        });
+        AddToggleButton(ref y, "Graphics : stage light boost", () =>
+        {
+            return RuntimeSettings.CurrentSettings.StageLightBoost;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.StageLightBoost = b;
+        });
+        AddToggleButton(ref y, "Graphics : live near clip 0.3", () =>
+        {
+            return RuntimeSettings.CurrentSettings.HighNearClip;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.HighNearClip = b;
+        });
         GetComponent<RectTransform>().sizeDelta = new Vector2(GetComponent<RectTransform>().sizeDelta.x, -y);
         gameObject.SetActive(true);
     }
