@@ -59,3 +59,9 @@
 - Target API 提升到 28，Min SDK 22。
 - 使用 IL2CPP，打包 ARMv7 + ARM64。
 - `AndroidManifest.xml` 增加 `INTERNET` 与 `ACCESS_NETWORK_STATE` 权限（连接 PC 数据服务器必需）。
+
+---
+
+## 许可证
+
+代码部分沿用原项目 MIT 协议（Copyright (c) 2022 Xele02）；美术、音频、文本版权归 Bandai Namco / DeNA 所有。
