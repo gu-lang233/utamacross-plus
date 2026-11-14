@@ -410,7 +410,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         rt.anchoredPosition = new Vector2(0, y);
         y -= 24;
         Image img = g.GetComponent<Image>();
-        img.color = new Color(1, 1, 1, 0.25f);
+        img.color = new Color(0, 0, 0, 0.55f);
         img.raycastTarget = false;
     }
 
