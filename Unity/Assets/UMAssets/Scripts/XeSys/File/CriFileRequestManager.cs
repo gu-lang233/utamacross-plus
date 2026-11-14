@@ -229,11 +229,16 @@ namespace XeSys.File
 				path = path.Replace("[SERVER_DATA_PATH]", "");
 				if(path.StartsWith("/"))
 					path = path.Substring(1);
+				// 请求路径有两种形态：已经解析好的绝对路径（C:/.../data\android\x.xab），
+				// 以及相对数据目录的路径（android/x.xab）。两种都试，取存在的那个。
+				System.IO.FileInfo fi = new System.IO.FileInfo(path);
+				if(fi.Exists)
+					return fi.Length;
 				string dir = RuntimeSettings.CurrentSettings.DataDirectory;
 				if(string.IsNullOrEmpty(dir))
 					return 0;
 				dir = dir.Replace('\\', '/').TrimEnd('/');
-				System.IO.FileInfo fi = new System.IO.FileInfo(dir + "/" + path);
+				fi = new System.IO.FileInfo(dir + "/" + path);
 				return fi.Exists ? fi.Length : 0;
 			}
 			catch(System.Exception)
