@@ -161,6 +161,8 @@ namespace XeSys.File
 			public static double wallMax;
 			public static double decryptMs;
 			public static int decryptCount;
+			public static double worstWall;
+			public static string worstPath = "";
 
 			public static void AddDecrypt(double _ms)
 			{
@@ -179,6 +181,8 @@ namespace XeSys.File
 				wallMax = 0.0;
 				decryptMs = 0.0;
 				decryptCount = 0;
+				worstWall = 0.0;
+				worstPath = "";
 			}
 
 			public static void LogIfProfiling()
@@ -200,9 +204,15 @@ namespace XeSys.File
 					loadSum / total * 1000.0,
 					decryptCount > 0 ? decryptMs / decryptCount : 0.0, decryptCount,
 					Application.targetFrameRate, RuntimeSettings.CurrentSettings.LoadConcurrency));
+				if(worstWall > 0.0)
+					UnityEngine.Debug.Log("[UMO] LoadStats slowest " + (worstWall * 1000.0).ToString("F0") + "ms : " + worstPath);
 				Reset();
 			}
 		}
+
+		// 数据文件路径里的 "!s00x..z!" 是 CDN 哈希标记，磁盘上是去掉标记的明文文件名。
+		private static readonly System.Text.RegularExpressions.Regex s_hashTagRegex =
+			new System.Text.RegularExpressions.Regex("!s[0-9a-fA-F]+z!");
 
 		// 估算一次请求占用的压缩数据量，用于内存预算；拿不到大小就按 0 算（不阻塞调度）。
 		private static long EstimateRequestBytes(LBHFILLFAGA _req)
@@ -213,12 +223,16 @@ namespace XeSys.File
 				if(string.IsNullOrEmpty(path))
 					return 0;
 				path = path.Replace('\\', '/');
+				if(path.Contains("!s"))
+					path = s_hashTagRegex.Replace(path, "");
+				path = path.Replace("[SERVER_DATA_PATH]", "");
 				if(path.StartsWith("/"))
 					path = path.Substring(1);
 				string dir = RuntimeSettings.CurrentSettings.DataDirectory;
 				if(string.IsNullOrEmpty(dir))
 					return 0;
-				System.IO.FileInfo fi = new System.IO.FileInfo(dir.TrimEnd('/') + "/" + path);
+				dir = dir.Replace('\\', '/').TrimEnd('/');
+				System.IO.FileInfo fi = new System.IO.FileInfo(dir + "/" + path);
 				return fi.Exists ? fi.Length : 0;
 			}
 			catch(System.Exception)
@@ -351,6 +365,11 @@ namespace XeSys.File
 						UmoLoadStats.wallSum += wall;
 						if(wall > UmoLoadStats.wallMax)
 							UmoLoadStats.wallMax = wall;
+						if(wall > UmoLoadStats.worstWall)
+						{
+							UmoLoadStats.worstWall = wall;
+							UmoLoadStats.worstPath = req.HHHEFALNMJO_mPath;
+						}
 						jobs.RemoveAt(j);
 					}
 					else if(!EKAEAKACODC_CanRetry(req))
