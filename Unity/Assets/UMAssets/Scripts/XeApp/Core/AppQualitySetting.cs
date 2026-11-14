@@ -33,6 +33,25 @@ namespace XeApp.Core
 				}
 			}
 			QualitySettings.SetQualityLevel(qualLevel);
+			ApplyVisualEnhancements();
+		}
+
+		// 原版按设备档位把 lodBias / 各向异性 / 抗锯齿都压得很低，桌面端看着糊。
+		// 这里在质量档位之上再叠一层可由玩家开关的增强项。
+		public static void ApplyVisualEnhancements()
+		{
+			bool high = RuntimeSettings.CurrentSettings == null || RuntimeSettings.CurrentSettings.HighQualityRendering;
+			if(high)
+			{
+				QualitySettings.lodBias = 3.0f;
+				QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+				QualitySettings.antiAliasing = 4;
+			}
+			else
+			{
+				QualitySettings.lodBias = 0.3f;
+				QualitySettings.antiAliasing = 2;
+			}
 		}
 
 		// [ConditionalAttribute] // RVA: 0x747BAC Offset: 0x747BAC VA: 0x747BAC

@@ -283,7 +283,8 @@ namespace XeApp.Game.Common
 			BoneSpringController.PerformanceMode boneQualityMode = BoneSpringController.PerformanceMode.High;
 			if(useQualitySetting)
 			{
-				if(!GameManager.Instance.localSave.EPJOACOONAC_GetSave().CNLJNGLMMHB_Options.INPHNKJPJFN_IsBoneHighQuality())
+				bool umoForceHigh = RuntimeSettings.CurrentSettings != null && RuntimeSettings.CurrentSettings.HighQualityDivaPhysics;
+				if(!GameManager.Instance.localSave.EPJOACOONAC_GetSave().CNLJNGLMMHB_Options.INPHNKJPJFN_IsBoneHighQuality() && !umoForceHigh)
 				{
 					boneQualityMode = BoneSpringController.PerformanceMode.Low;
 				}

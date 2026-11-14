@@ -32,7 +32,8 @@ namespace XeApp.Game.Common
 			BoneSpringController controller = gameObject.GetComponentInChildren<BoneSpringController>();
 			if(controller != null)
 			{
-				controller.Initialize(GameManager.Instance.localSave.EPJOACOONAC_GetSave().CNLJNGLMMHB_Options.INPHNKJPJFN_IsBoneHighQuality() ? BoneSpringController.PerformanceMode.High : BoneSpringController.PerformanceMode.Low);
+				bool umoForceHigh = RuntimeSettings.CurrentSettings != null && RuntimeSettings.CurrentSettings.HighQualityDivaPhysics;
+				controller.Initialize(umoForceHigh || GameManager.Instance.localSave.EPJOACOONAC_GetSave().CNLJNGLMMHB_Options.INPHNKJPJFN_IsBoneHighQuality() ? BoneSpringController.PerformanceMode.High : BoneSpringController.PerformanceMode.Low);
 			}
 		}
 

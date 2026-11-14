@@ -35,6 +35,12 @@ namespace XeApp.Game.Common
 		//// RVA: 0x13A7C04 Offset: 0x13A7C04 VA: 0x13A7C04
 		//public void ResetAnimationPreview(float time) { }
 
+		// 舞台灯光增强：保持 alpha 不变，只提亮 RGB。
+		private static Color BoostLightColor(Color c)
+		{
+			return new Color(c.r * 1.06f, c.g * 1.06f, c.b * 1.06f, c.a);
+		}
+
 		//// RVA: 0x13A7D70 Offset: 0x13A7D70 VA: 0x13A7D70
 		private void LateUpdate()
 		{
@@ -48,6 +54,12 @@ namespace XeApp.Game.Common
 				Color light_a = TransformToColor(colorControlTransforms[5]);
 				Color light_b = TransformToColor(colorControlTransforms[6]);
 				Color light_c = TransformToColor(colorControlTransforms[7]);
+				if(RuntimeSettings.CurrentSettings != null && RuntimeSettings.CurrentSettings.StageLightBoost)
+				{
+					diva_color = BoostLightColor(diva_color);
+					diva_rim_color = BoostLightColor(diva_rim_color);
+					stage_color = BoostLightColor(stage_color);
+				}
 				divaObject.UpdateColorByStageLighting(diva_color, diva_rim_color, diva_rim_power.a, shadow_color);
 				for(int i = 0; i < divaExtensionObjectList.Count; i++)
 				{

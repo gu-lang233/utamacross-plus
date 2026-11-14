@@ -63,6 +63,10 @@ class RuntimeSettings : ScriptableObject
 				m_currentSettings.LoadProfiling = UMO_PlayerPrefs.GetInt("LoadProfiling", 0) == 1;
 				m_currentSettings.LoadBoost = UMO_PlayerPrefs.GetInt("LoadBoost", 1) == 1;
 				m_currentSettings.KeepMenuIcons = UMO_PlayerPrefs.GetInt("KeepMenuIcons", 1) == 1;
+				m_currentSettings.HighQualityRendering = UMO_PlayerPrefs.GetInt("HighQualityRendering", 1) == 1;
+				m_currentSettings.HighQualityDivaPhysics = UMO_PlayerPrefs.GetInt("HighQualityDivaPhysics", 1) == 1;
+				m_currentSettings.StageLightBoost = UMO_PlayerPrefs.GetInt("StageLightBoost", 0) == 1;
+				m_currentSettings.HighNearClip = UMO_PlayerPrefs.GetInt("HighNearClip", 1) == 1;
 
 #if (UNITY_ANDROID && !UNITY_EDITOR) || DEBUG_ANDROID_FILESYSTEM
 				m_currentSettings.DataDirectory = Application.persistentDataPath + "/data/";
@@ -110,6 +114,10 @@ class RuntimeSettings : ScriptableObject
 		UMO_PlayerPrefs.SetInt("LoadProfiling", m_currentSettings.LoadProfiling ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("LoadBoost", m_currentSettings.LoadBoost ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("KeepMenuIcons", m_currentSettings.KeepMenuIcons ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("HighQualityRendering", m_currentSettings.HighQualityRendering ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("HighQualityDivaPhysics", m_currentSettings.HighQualityDivaPhysics ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("StageLightBoost", m_currentSettings.StageLightBoost ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("HighNearClip", m_currentSettings.HighNearClip ? 1 : 0);
 		UMO_PlayerPrefs.Save();
 	}
 
@@ -194,6 +202,18 @@ class RuntimeSettings : ScriptableObject
 	// 下次进菜单要重新建 Material、重新上传贴图（实测约 0.6 秒）。这些贴图很小，
 	// 且取图后 bundle 已经提前卸载，保留它们不会让 bundle 内存涨上去。
 	public bool KeepMenuIcons { get; set; }
+
+	// 画质增强：提高 Unity 内置的 lodBias / 各向异性 / 抗锯齿。原版按设备档位压得很低。
+	public bool HighQualityRendering { get; set; }
+
+	// Live 高质骨骼：绕过原版按玩家画质选项降级到 Low 的处理，强制 High。
+	public bool HighQualityDivaPhysics { get; set; }
+
+	// 舞台灯光增强：diva / stage 灯光颜色统一乘 1.06，画面更亮。
+	public bool StageLightBoost { get; set; }
+
+	// Live 近裁剪 0.3：把世界相机 nearClipPlane 从 0.1 提到 0.3，深度精度约 ×3。
+	public bool HighNearClip { get; set; }
 
 	private const int LoadBoostFrameRate = 300;
 	private static int s_requestedFrameRate = 60;
