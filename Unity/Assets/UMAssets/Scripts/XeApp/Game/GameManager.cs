@@ -805,6 +805,9 @@ namespace XeApp.Game
 			//0x1423ECC
 			if (IsCacheActive)
 				yield break;
+			bool umoProfiling = RuntimeSettings.CurrentSettings != null && RuntimeSettings.CurrentSettings.LoadProfiling;
+			if(umoProfiling)
+				UnityEngine.Debug.Log("[UMO] Menu cache start t=" + Time.realtimeSinceStartup.ToString("0.00"));
 			this.StartCoroutineWatched(SceneIconCache.Initialize());
 			this.StartCoroutineWatched(DivaIconCache.EntryLoadingTexture());
 			MenuResidentTextureCache.EntryCache();
@@ -818,6 +821,8 @@ namespace XeApp.Game
 				yield return null;
 			while (!IconDecorationCache.IsReady())
 				yield return null;
+			if(umoProfiling)
+				UnityEngine.Debug.Log("[UMO] Menu cache done t=" + Time.realtimeSinceStartup.ToString("0.00"));
 			IsCacheActive = true;
 			yield break;
 		}
