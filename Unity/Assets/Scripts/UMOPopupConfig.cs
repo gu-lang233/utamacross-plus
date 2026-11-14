@@ -41,6 +41,36 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         }
 
         float y = -10;
+
+        AddToggleButton(ref y, "Graphics : high quality rendering", () =>
+        {
+            return RuntimeSettings.CurrentSettings.HighQualityRendering;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.HighQualityRendering = b;
+            XeApp.Core.AppQualitySetting.ApplyVisualEnhancements();
+        });
+        AddToggleButton(ref y, "Graphics : force high quality diva physics", () =>
+        {
+            return RuntimeSettings.CurrentSettings.HighQualityDivaPhysics;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.HighQualityDivaPhysics = b;
+        });
+        AddToggleButton(ref y, "Graphics : stage light boost", () =>
+        {
+            return RuntimeSettings.CurrentSettings.StageLightBoost;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.StageLightBoost = b;
+        });
+        AddToggleButton(ref y, "Graphics : live near clip 0.3", () =>
+        {
+            return RuntimeSettings.CurrentSettings.HighNearClip;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.HighNearClip = b;
+        });
         AddCycleButton(ref y, () => "Frame rate limit : " + RuntimeSettings.CurrentSettings.FpsLimit + " fps", "Change", RuntimeSettings.FpsLimitValues, () =>
         {
             return RuntimeSettings.CurrentSettings.FpsLimit;
@@ -83,6 +113,8 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         {
             RuntimeSettings.CurrentSettings.KeepMenuIcons = b;
         });
+        // 分割线以上是本项目新增的选项，以下是原版调试选项。
+        AddDivider(ref y);
 
         AddToggleButton(ref y, "Can skip unplayed song", () =>
         {
@@ -326,36 +358,6 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.UseTouchScreen = b;
         });
         #endif
-
-        AddToggleButton(ref y, "Graphics : high quality rendering", () =>
-        {
-            return RuntimeSettings.CurrentSettings.HighQualityRendering;
-        }, (bool b) =>
-        {
-            RuntimeSettings.CurrentSettings.HighQualityRendering = b;
-            XeApp.Core.AppQualitySetting.ApplyVisualEnhancements();
-        });
-        AddToggleButton(ref y, "Graphics : force high quality diva physics", () =>
-        {
-            return RuntimeSettings.CurrentSettings.HighQualityDivaPhysics;
-        }, (bool b) =>
-        {
-            RuntimeSettings.CurrentSettings.HighQualityDivaPhysics = b;
-        });
-        AddToggleButton(ref y, "Graphics : stage light boost", () =>
-        {
-            return RuntimeSettings.CurrentSettings.StageLightBoost;
-        }, (bool b) =>
-        {
-            RuntimeSettings.CurrentSettings.StageLightBoost = b;
-        });
-        AddToggleButton(ref y, "Graphics : live near clip 0.3", () =>
-        {
-            return RuntimeSettings.CurrentSettings.HighNearClip;
-        }, (bool b) =>
-        {
-            RuntimeSettings.CurrentSettings.HighNearClip = b;
-        });
         GetComponent<RectTransform>().sizeDelta = new Vector2(GetComponent<RectTransform>().sizeDelta.x, -y);
         gameObject.SetActive(true);
     }
@@ -392,6 +394,24 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         Text text = g.GetComponentInChildren<Text>();
         text.text = txt;
         toggle.Init();
+    }
+
+    // 分类分隔线：一条 2px 的横线，左右各留 20px。
+    void AddDivider(ref float y)
+    {
+        GameObject g = new GameObject("Divider", typeof(RectTransform), typeof(Image));
+        g.transform.SetParent(transform, false);
+        RectTransform rt = g.transform as RectTransform;
+        rt.anchorMin = new Vector2(0, 1);
+        rt.anchorMax = new Vector2(1, 1);
+        rt.pivot = new Vector2(0.5f, 1);
+        rt.sizeDelta = new Vector2(-40, 2);
+        y -= 24;
+        rt.anchoredPosition = new Vector2(0, y);
+        y -= 24;
+        Image img = g.GetComponent<Image>();
+        img.color = new Color(1, 1, 1, 0.25f);
+        img.raycastTarget = false;
     }
 
     void AddButton(ref float y, string txt, string buttonTxt, Action onClick)
