@@ -85,7 +85,7 @@ namespace XeSys
 		{
 			DontDestroyOnLoad(this);
 			Application.runInBackground = true;
-			Application.targetFrameRate = 60;
+			Application.targetFrameRate = RuntimeSettings.CurrentSettings.ApplyFpsLimit(60);
 			mSystemGroupObject = new GameObject("XeSys");
 			DontDestroyOnLoad(mSystemGroupObject);
 			AddToSystemGroup(GameObject.Find(name));

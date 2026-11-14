@@ -155,7 +155,7 @@ namespace XeApp.Game.MiniGame
 		// RVA: 0x1CEB0C0 Offset: 0x1CEB0C0 VA: 0x1CEB0C0
 		private void Update()
 		{
-			float t = 1.0f / Application.targetFrameRate;
+			float t = Time.deltaTime;
 			if(m_update != null)
 			{
 				m_update(t);

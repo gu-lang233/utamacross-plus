@@ -342,7 +342,7 @@ namespace XeApp.Game.Menu
 				if(!InputManager.Instance.GetCurrentTouchInfo(0).isIllegal)
 				{
 					isSkip = true;
-					dt = 1.0f / Application.targetFrameRate;
+					dt = 1.0f / 60.0f; // 跳过动画按 60Hz 步进，与帧率无关
 				}
 				do
 				{
