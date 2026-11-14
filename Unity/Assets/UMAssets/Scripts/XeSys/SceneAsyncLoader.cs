@@ -41,7 +41,11 @@ namespace XeSys
 		private IEnumerator LoadLevel()
 		{
 			//0x239F438
+			if(RuntimeSettings.CurrentSettings.LoadProfiling)
+				UnityEngine.Debug.Log("[UMO] LoadSceneAsync begin " + sceneName + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 			yield return SceneManager.LoadSceneAsync(sceneName);
+			if(RuntimeSettings.CurrentSettings.LoadProfiling)
+				UnityEngine.Debug.Log("[UMO] LoadSceneAsync end " + sceneName + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 			isLoaded = true;
 		}
 	}

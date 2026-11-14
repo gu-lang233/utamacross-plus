@@ -69,6 +69,8 @@ namespace XeApp.Core
 			if(!DoUpdateEnter())
 				return;
 
+			if(RuntimeSettings.CurrentSettings.LoadProfiling)
+				UnityEngine.Debug.Log("[UMO] Scene ready " + SceneManager.GetActiveScene().name + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 			if(!enableFade)
 			{
 				updateState = this.UpdateMain;
@@ -87,6 +89,8 @@ namespace XeApp.Core
 				return;
 			
 			updateState = this.UpdateMain;
+			if(RuntimeSettings.CurrentSettings.LoadProfiling)
+				UnityEngine.Debug.Log("[UMO] Scene enter fade done " + SceneManager.GetActiveScene().name + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 		}
 
 		// // RVA: 0x1D73950 Offset: 0x1D73950 VA: 0x1D73950 Slot: 6
@@ -141,6 +145,8 @@ namespace XeApp.Core
 
 			asyncLoader = SceneAsyncLoader.Create(mNextSceneName);
 			updateState = this.UpdateStateLoadScene;
+			if(RuntimeSettings.CurrentSettings.LoadProfiling)
+				UnityEngine.Debug.Log("[UMO] Scene load start " + mNextSceneName + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 		}
 
 		// // RVA: 0x1D73D58 Offset: 0x1D73D58 VA: 0x1D73D58
@@ -149,6 +155,8 @@ namespace XeApp.Core
 			if(!asyncLoader.isLoaded)
 				return;
 
+			if(RuntimeSettings.CurrentSettings.LoadProfiling)
+				UnityEngine.Debug.Log("[UMO] Scene load done " + mNextSceneName + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 			Destroy(asyncLoader.gameObject);
 		}
 
@@ -199,6 +207,8 @@ namespace XeApp.Core
 		{
 			mPrevSceneName = SceneManager.GetActiveScene().name;
 			mNextSceneName = nextSceneName;
+			if(RuntimeSettings.CurrentSettings.LoadProfiling)
+				UnityEngine.Debug.Log("[UMO] Scene next " + nextSceneName + " (from " + mPrevSceneName + ") t=" + Time.realtimeSinceStartup.ToString("F2"));
 		}
 
 		// // RVA: 0x1D73F08 Offset: 0x1D73F08 VA: 0x1D73F08

@@ -203,7 +203,8 @@ namespace XeSys.File
 					ioSum / total * 1000.0, ioMax * 1000.0,
 					loadSum / total * 1000.0,
 					decryptCount > 0 ? decryptMs / decryptCount : 0.0, decryptCount,
-					Application.targetFrameRate, RuntimeSettings.CurrentSettings.LoadConcurrency));
+					Application.targetFrameRate, RuntimeSettings.CurrentSettings.LoadConcurrency)
+					+ " t=" + Time.realtimeSinceStartup.ToString("F2"));
 				if(worstWall > 0.0)
 					UnityEngine.Debug.Log("[UMO] LoadStats slowest " + (worstWall * 1000.0).ToString("F0") + "ms : " + worstPath);
 				Reset();
