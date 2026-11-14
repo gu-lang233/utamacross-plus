@@ -405,7 +405,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         rt.anchorMin = new Vector2(0, 1);
         rt.anchorMax = new Vector2(1, 1);
         rt.pivot = new Vector2(0.5f, 1);
-        rt.sizeDelta = new Vector2(-40, 2);
+        rt.sizeDelta = new Vector2(-40, 8);
         y -= 24;
         rt.anchoredPosition = new Vector2(0, y);
         y -= 24;
