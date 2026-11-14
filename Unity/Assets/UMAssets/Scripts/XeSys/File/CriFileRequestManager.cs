@@ -146,6 +146,62 @@ namespace XeSys.File
 			public long estimatedBytes;
 			public int stage;
 			public float phaseStartedAt;
+			public float startedAt;
+		}
+
+		// 轻量加载画像：只累加，不打印；UMO 菜单打开 "Load profiling" 后，队列排空时输出一行。
+		public static class UmoLoadStats
+		{
+			public static int requests;
+			public static int failures;
+			public static long bytes;
+			public static double ioSum;
+			public static double ioMax;
+			public static double wallSum;
+			public static double wallMax;
+			public static double decryptMs;
+			public static int decryptCount;
+
+			public static void AddDecrypt(double _ms)
+			{
+				decryptMs += _ms;
+				decryptCount++;
+			}
+
+			public static void Reset()
+			{
+				requests = 0;
+				failures = 0;
+				bytes = 0;
+				ioSum = 0.0;
+				ioMax = 0.0;
+				wallSum = 0.0;
+				wallMax = 0.0;
+				decryptMs = 0.0;
+				decryptCount = 0;
+			}
+
+			public static void LogIfProfiling()
+			{
+				if(!RuntimeSettings.CurrentSettings.LoadProfiling)
+				{
+					Reset();
+					return;
+				}
+				int total = requests + failures;
+				if(total <= 0)
+					return;
+				double loadSum = wallSum - ioSum;
+				UnityEngine.Debug.Log(string.Format(
+					"[UMO] LoadStats: req={0} fail={1} {2:F1}MB | wall avg={3:F0}ms max={4:F0}ms | io avg={5:F0}ms max={6:F0}ms | load avg={7:F0}ms | decrypt avg={8:F2}ms x{9} | fps={10} conc={11}",
+					total, failures, bytes / 1048576.0,
+					wallSum / total * 1000.0, wallMax * 1000.0,
+					ioSum / total * 1000.0, ioMax * 1000.0,
+					loadSum / total * 1000.0,
+					decryptCount > 0 ? decryptMs / decryptCount : 0.0, decryptCount,
+					Application.targetFrameRate, RuntimeSettings.CurrentSettings.LoadConcurrency));
+				Reset();
+			}
 		}
 
 		// 估算一次请求占用的压缩数据量，用于内存预算；拿不到大小就按 0 算（不阻塞调度）。
@@ -224,6 +280,7 @@ namespace XeSys.File
 					job.estimatedBytes = estimate;
 					job.stage = 0;
 					job.phaseStartedAt = Time.realtimeSinceStartup;
+					job.startedAt = job.phaseStartedAt;
 					job.req.EBKOJBFMABH_elapsedTime = 0.0f;
 					job.req.ODJCMJBNDOK_Start();
 					jobs.Add(job);
@@ -251,6 +308,10 @@ namespace XeSys.File
 						}
 						else if(req.LKPOPGJLPAJ_GetErrorStr() == null)
 						{
+							double ioTime = Time.realtimeSinceStartup - job.phaseStartedAt;
+							UmoLoadStats.ioSum += ioTime;
+							if(ioTime > UmoLoadStats.ioMax)
+								UmoLoadStats.ioMax = ioTime;
 							req.EBKOJBFMABH_elapsedTime = 0.0f;
 							req.GFCMEKDCCME_SetError();
 							job.stage = 1;
@@ -284,6 +345,12 @@ namespace XeSys.File
 					if(req.INODGGFPKOE_IsSuccess())
 					{
 						req.PEFNBFCMIBL();
+						float wall = Time.realtimeSinceStartup - job.startedAt;
+						UmoLoadStats.requests++;
+						UmoLoadStats.bytes += job.estimatedBytes;
+						UmoLoadStats.wallSum += wall;
+						if(wall > UmoLoadStats.wallMax)
+							UmoLoadStats.wallMax = wall;
 						jobs.RemoveAt(j);
 					}
 					else if(!EKAEAKACODC_CanRetry(req))
@@ -293,6 +360,7 @@ namespace XeSys.File
 						req.HICEMOLOKKF();
 						req.JOCCKKMCPAC_Error();
 						IKCDCEKDGHP = IFDILJEGCLD.MKEJFPFGLCF_Failed;
+						UmoLoadStats.failures++;
 						jobs.RemoveAt(j);
 					}
 					else
@@ -318,6 +386,8 @@ namespace XeSys.File
 				jobs[i].req.JKONMHNBGLL_Cancel();
 			}
 			jobs.Clear();
+
+			UmoLoadStats.LogIfProfiling();
 
 			NFABHMNAODN = IKCDCEKDGHP;
 			MEDMPJHJNBJ.Clear();

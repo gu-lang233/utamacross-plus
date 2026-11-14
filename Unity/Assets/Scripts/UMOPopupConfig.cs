@@ -62,6 +62,14 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         {
             RuntimeSettings.CurrentSettings.LoadMemoryBudgetMB = v;
         });
+        AddToggleButton(ref y, "Load profiling (log on loader drain)", () =>
+        {
+            return RuntimeSettings.CurrentSettings.LoadProfiling;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.LoadProfiling = b;
+        });
+
         AddToggleButton(ref y, "Can skip unplayed song", () =>
         {
             return RuntimeSettings.CurrentSettings.CanSkipUnplayedSongs;

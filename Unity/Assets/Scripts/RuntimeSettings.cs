@@ -60,6 +60,7 @@ class RuntimeSettings : ScriptableObject
 				m_currentSettings.FpsLimit = UMO_PlayerPrefs.GetInt("FpsLimit", 60);
 				m_currentSettings.LoadConcurrency = UMO_PlayerPrefs.GetInt("LoadConcurrency", 6);
 				m_currentSettings.LoadMemoryBudgetMB = UMO_PlayerPrefs.GetInt("LoadMemoryBudgetMB", 256);
+				m_currentSettings.LoadProfiling = UMO_PlayerPrefs.GetInt("LoadProfiling", 0) == 1;
 
 #if (UNITY_ANDROID && !UNITY_EDITOR) || DEBUG_ANDROID_FILESYSTEM
 				m_currentSettings.DataDirectory = Application.persistentDataPath + "/data/";
@@ -104,6 +105,7 @@ class RuntimeSettings : ScriptableObject
 		UMO_PlayerPrefs.SetInt("FpsLimit", m_currentSettings.FpsLimit);
 		UMO_PlayerPrefs.SetInt("LoadConcurrency", m_currentSettings.LoadConcurrency);
 		UMO_PlayerPrefs.SetInt("LoadMemoryBudgetMB", m_currentSettings.LoadMemoryBudgetMB);
+		UMO_PlayerPrefs.SetInt("LoadProfiling", m_currentSettings.LoadProfiling ? 1 : 0);
 		UMO_PlayerPrefs.Save();
 	}
 
@@ -176,6 +178,9 @@ class RuntimeSettings : ScriptableObject
 	public static readonly int[] LoadConcurrencyValues = { 1, 2, 4, 6, 8, 12, 16 };
 	public int LoadMemoryBudgetMB { get; set; }
 	public static readonly int[] LoadMemoryBudgetValues = { 64, 128, 256, 512, 1024 };
+
+	// 加载画像：打开后每次加载队列排空时打一行统计（请求数、字节、总耗时、IO 耗时、解密耗时）。
+	public bool LoadProfiling { get; set; }
 
 	// 场景请求的帧率原本只有两档：30（菜单 / AR / Adv，省电）和 60（需要流畅的场景）。
 	// 现在选项里的值优先，场景请求值只在选项未设置时兜底。
