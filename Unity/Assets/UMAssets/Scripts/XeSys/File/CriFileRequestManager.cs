@@ -268,8 +268,22 @@ namespace XeSys.File
 			if(budgetBytes <= 0)
 				budgetBytes = 256L * 1024L * 1024L;
 
+			// 加载期间临时提高帧率上限：异步操作跟着帧推进，帧率会直接变成加载耗时的下限。
+			// 只在成批请求时才提帧，单个小文件不值得抖动帧率。
+			bool boosted = false;
+
 			while(!abortAll)
 			{
+				bool wantBoost = MEDMPJHJNBJ.Count >= 4;
+				if(wantBoost != boosted)
+				{
+					boosted = wantBoost;
+					if(wantBoost)
+						RuntimeSettings.BeginLoadBoost();
+					else
+						RuntimeSettings.EndLoadBoost();
+				}
+
 				if(LEDAPFHKIMD_RequestCancel)
 				{
 					for(int i = 0; i < jobs.Count; i++)
@@ -406,6 +420,9 @@ namespace XeSys.File
 				jobs[i].req.JKONMHNBGLL_Cancel();
 			}
 			jobs.Clear();
+
+			if(boosted)
+				RuntimeSettings.EndLoadBoost();
 
 			UmoLoadStats.LogIfProfiling();
 

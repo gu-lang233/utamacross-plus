@@ -15,6 +15,7 @@ namespace XeApp.Core
 		[SerializeField]
 		private GameObject gameManagerPrefab; // 0x10
 		private string mNextSceneName; // 0x18
+		private bool m_sceneLoadBoost;
 
 		public static string prevSceneName { get { return mPrevSceneName; } } // get_prevSceneName 0x1D73458
 		public Action updateState { get; set; } // 0x14
@@ -68,6 +69,12 @@ namespace XeApp.Core
 		{
 			if(!DoUpdateEnter())
 				return;
+
+			if(m_sceneLoadBoost)
+			{
+				m_sceneLoadBoost = false;
+				RuntimeSettings.EndLoadBoost();
+			}
 
 			if(RuntimeSettings.CurrentSettings.LoadProfiling)
 				UnityEngine.Debug.Log("[UMO] Scene ready " + SceneManager.GetActiveScene().name + " t=" + Time.realtimeSinceStartup.ToString("F2"));
@@ -207,6 +214,11 @@ namespace XeApp.Core
 		{
 			mPrevSceneName = SceneManager.GetActiveScene().name;
 			mNextSceneName = nextSceneName;
+			if(!m_sceneLoadBoost)
+			{
+				m_sceneLoadBoost = true;
+				RuntimeSettings.BeginLoadBoost();
+			}
 			if(RuntimeSettings.CurrentSettings.LoadProfiling)
 				UnityEngine.Debug.Log("[UMO] Scene next " + nextSceneName + " (from " + mPrevSceneName + ") t=" + Time.realtimeSinceStartup.ToString("F2"));
 		}

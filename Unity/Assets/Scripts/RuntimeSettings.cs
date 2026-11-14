@@ -61,6 +61,7 @@ class RuntimeSettings : ScriptableObject
 				m_currentSettings.LoadConcurrency = UMO_PlayerPrefs.GetInt("LoadConcurrency", 6);
 				m_currentSettings.LoadMemoryBudgetMB = UMO_PlayerPrefs.GetInt("LoadMemoryBudgetMB", 256);
 				m_currentSettings.LoadProfiling = UMO_PlayerPrefs.GetInt("LoadProfiling", 0) == 1;
+				m_currentSettings.LoadBoost = UMO_PlayerPrefs.GetInt("LoadBoost", 1) == 1;
 
 #if (UNITY_ANDROID && !UNITY_EDITOR) || DEBUG_ANDROID_FILESYSTEM
 				m_currentSettings.DataDirectory = Application.persistentDataPath + "/data/";
@@ -106,6 +107,7 @@ class RuntimeSettings : ScriptableObject
 		UMO_PlayerPrefs.SetInt("LoadConcurrency", m_currentSettings.LoadConcurrency);
 		UMO_PlayerPrefs.SetInt("LoadMemoryBudgetMB", m_currentSettings.LoadMemoryBudgetMB);
 		UMO_PlayerPrefs.SetInt("LoadProfiling", m_currentSettings.LoadProfiling ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("LoadBoost", m_currentSettings.LoadBoost ? 1 : 0);
 		UMO_PlayerPrefs.Save();
 	}
 
@@ -182,23 +184,48 @@ class RuntimeSettings : ScriptableObject
 	// 加载画像：打开后每次加载队列排空时打一行统计（请求数、字节、总耗时、IO 耗时、解密耗时）。
 	public bool LoadProfiling { get; set; }
 
+	// 加载期间临时拉高帧率：Unity 的异步操作（AssetBundle 解包、异步场景加载）跟着帧推进，
+	// 帧率上限会变成加载时间的下限。加载时临时提升帧率，让加载速度与用户设置的帧率脱钩。
+	public bool LoadBoost { get; set; }
+
+	private const int LoadBoostFrameRate = 300;
+	private static int s_requestedFrameRate = 60;
+	private static int s_loadBoostCount;
+
+	public static void BeginLoadBoost()
+	{
+		s_loadBoostCount++;
+		if (s_loadBoostCount == 1)
+			CurrentSettings.ApplyFpsLimitNow();
+	}
+
+	public static void EndLoadBoost()
+	{
+		if (s_loadBoostCount <= 0)
+			return;
+		s_loadBoostCount--;
+		if (s_loadBoostCount == 0)
+			CurrentSettings.ApplyFpsLimitNow();
+	}
+
 	// 场景请求的帧率原本只有两档：30（菜单 / AR / Adv，省电）和 60（需要流畅的场景）。
 	// 现在选项里的值优先，场景请求值只在选项未设置时兜底。
 	public int ApplyFpsLimit(int requested)
 	{
 		// 选项是全局帧率上限：菜单 / AR / Adv 原本请求 30fps 的也跟随设置，
 		// 否则在菜单里改这个值完全看不到效果。FpsLimit 未设置时才退回场景请求值。
-		return FpsLimit > 0 ? FpsLimit : requested;
+		s_requestedFrameRate = requested;
+		int fps = FpsLimit > 0 ? FpsLimit : requested;
+		if (s_loadBoostCount > 0 && LoadBoost && fps < LoadBoostFrameRate)
+			fps = LoadBoostFrameRate;
+		return fps;
 	}
 
 	// 在选项里改完立即生效（不必等切场景）。
 	public void ApplyFpsLimitNow()
 	{
-		int current = Application.targetFrameRate;
-		if (current <= 0)
-			current = 60;
 		QualitySettings.vSyncCount = 0;
-		Application.targetFrameRate = ApplyFpsLimit(current);
+		Application.targetFrameRate = ApplyFpsLimit(s_requestedFrameRate);
 	}
 
 	public bool IsInvincibleCheat { get; set; }

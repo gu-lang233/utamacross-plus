@@ -69,6 +69,13 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         {
             RuntimeSettings.CurrentSettings.LoadProfiling = b;
         });
+        AddToggleButton(ref y, "Loading boost (unlock fps while loading)", () =>
+        {
+            return RuntimeSettings.CurrentSettings.LoadBoost;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.LoadBoost = b;
+        });
 
         AddToggleButton(ref y, "Can skip unplayed song", () =>
         {
