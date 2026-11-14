@@ -166,18 +166,16 @@ class RuntimeSettings : ScriptableObject
 
 	public static readonly int[] FpsLimitValues = { 30, 60, 120, 144, 240, 300 };
 
-	// 场景请求的帧率只有两档：30（菜单 / AR / Adv，省电）和 60（需要流畅的场景）。
-	// 30 档保持原样，60 档按用户设置的上限走；默认 60，与旧行为一致。
+	// 场景请求的帧率原本只有两档：30（菜单 / AR / Adv，省电）和 60（需要流畅的场景）。
+	// 现在选项里的值优先，场景请求值只在选项未设置时兜底。
 	public int ApplyFpsLimit(int requested)
 	{
-		if (requested <= 0)
-			return requested;
-		if (requested < 60)
-			return requested;
-		return FpsLimit > 0 ? FpsLimit : 60;
+		// 选项是全局帧率上限：菜单 / AR / Adv 原本请求 30fps 的也跟随设置，
+		// 否则在菜单里改这个值完全看不到效果。FpsLimit 未设置时才退回场景请求值。
+		return FpsLimit > 0 ? FpsLimit : requested;
 	}
 
-	// 在选项里改完立即生效；当前场景本来就跑 30fps 档时保持 30，不强行拉高。
+	// 在选项里改完立即生效（不必等切场景）。
 	public void ApplyFpsLimitNow()
 	{
 		int current = Application.targetFrameRate;
