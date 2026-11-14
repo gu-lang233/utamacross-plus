@@ -57,6 +57,7 @@ class RuntimeSettings : ScriptableObject
 				m_currentSettings.EnableARDebugInfo = UMO_PlayerPrefs.GetInt("EnableARDebugInfo", 0) == 1;
 				m_currentSettings.ReapeatLoginBonusEveryYear = UMO_PlayerPrefs.GetInt("ReapeatLoginBonusEveryYear", 1) == 1;
 				m_currentSettings.DisablePrismDivaUniqueCheck = UMO_PlayerPrefs.GetInt("DisablePrismDivaUniqueCheck", 0) == 1;
+				m_currentSettings.FpsLimit = UMO_PlayerPrefs.GetInt("FpsLimit", 60);
 
 #if (UNITY_ANDROID && !UNITY_EDITOR) || DEBUG_ANDROID_FILESYSTEM
 				m_currentSettings.DataDirectory = Application.persistentDataPath + "/data/";
@@ -98,6 +99,7 @@ class RuntimeSettings : ScriptableObject
 		UMO_PlayerPrefs.SetInt("EnableARDebugInfo", m_currentSettings.EnableARDebugInfo ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("ReapeatLoginBonusEveryYear", m_currentSettings.ReapeatLoginBonusEveryYear ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("DisablePrismDivaUniqueCheck", m_currentSettings.DisablePrismDivaUniqueCheck ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("FpsLimit", m_currentSettings.FpsLimit);
 		UMO_PlayerPrefs.Save();
 	}
 
@@ -159,6 +161,31 @@ class RuntimeSettings : ScriptableObject
 	public bool RemoveHomeBgDateLimit = false;
 	public bool DisableMaxVopFastCompletionLimit{ get; set; }
 	public bool DisableHeadRotation{ get; set; }
+
+	public int FpsLimit { get; set; }
+
+	public static readonly int[] FpsLimitValues = { 30, 60, 120, 144, 240, 300 };
+
+	// 场景请求的帧率只有两档：30（菜单 / AR / Adv，省电）和 60（需要流畅的场景）。
+	// 30 档保持原样，60 档按用户设置的上限走；默认 60，与旧行为一致。
+	public int ApplyFpsLimit(int requested)
+	{
+		if (requested <= 0)
+			return requested;
+		if (requested < 60)
+			return requested;
+		return FpsLimit > 0 ? FpsLimit : 60;
+	}
+
+	// 在选项里改完立即生效；当前场景本来就跑 30fps 档时保持 30，不强行拉高。
+	public void ApplyFpsLimitNow()
+	{
+		int current = Application.targetFrameRate;
+		if (current <= 0)
+			current = 60;
+		QualitySettings.vSyncCount = 0;
+		Application.targetFrameRate = ApplyFpsLimit(current);
+	}
 
 	public bool IsInvincibleCheat { get; set; }
 	public bool ForcePerfectNote { get; set; }

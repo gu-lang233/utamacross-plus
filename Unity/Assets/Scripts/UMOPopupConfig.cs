@@ -41,6 +41,13 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         }
 
         float y = -10;
+        AddCycleButton(ref y, () => "Frame rate limit : " + RuntimeSettings.CurrentSettings.FpsLimit + " fps", "Change", RuntimeSettings.FpsLimitValues, () =>
+        {
+            return RuntimeSettings.CurrentSettings.FpsLimit;
+        }, (int v) =>
+        {
+            RuntimeSettings.CurrentSettings.FpsLimit = v;
+        });
         AddToggleButton(ref y, "Can skip unplayed song", () =>
         {
             return RuntimeSettings.CurrentSettings.CanSkipUnplayedSongs;
@@ -336,6 +343,30 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         Text[] txts = g.GetComponentsInChildren<Text>(true);
         txts.Where((Text _) => { return _.name == "txt"; }).First().text = txt;
         txts.Where((Text _) => { return _.name == "font_01 (1)"; }).First().text = buttonTxt;
+    }
+
+    // 选项多于 3 个时用的循环按钮：点一次换下一个值，改完立即生效并刷新标题。
+    void AddCycleButton(ref float y, Func<string> labelProvider, string buttonTxt, int[] values, Func<int> getSelectedCallback, Action<int> setSelectedCallback)
+    {
+        GameObject g = Instantiate(ButtonPrefab);
+        g.transform.SetParent(transform, false);
+        y -= 52;
+        (g.transform as RectTransform).anchoredPosition = new Vector2(71, y);
+        y -= 10;
+        Text[] txts = g.GetComponentsInChildren<Text>(true);
+        Text label = txts.Where((Text _) => { return _.name == "txt"; }).First();
+        Text buttonLabel = txts.Where((Text _) => { return _.name == "font_01 (1)"; }).First();
+        label.text = labelProvider();
+        buttonLabel.text = buttonTxt;
+        Button btn = g.GetComponentInChildren<Button>();
+        btn.onClick.AddListener(() =>
+        {
+            int idx = Array.IndexOf(values, getSelectedCallback());
+            idx = idx < 0 ? 0 : (idx + 1) % values.Length;
+            setSelectedCallback(values[idx]);
+            label.text = labelProvider();
+            RuntimeSettings.CurrentSettings.ApplyFpsLimitNow();
+        });
     }
 
     void Add3ChoicePrefab(ref float y, string txt, string[] choicesTxt, Func<int> getSelectedCallback, Action<int> setSelectedCallback)

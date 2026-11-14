@@ -595,8 +595,7 @@ namespace XeApp.Game
 			UnityEngine.Screen.autorotateToPortrait = false;
 			UnityEngine.Screen.autorotateToPortraitUpsideDown = false;
 			UnityEngine.Screen.orientation = ScreenOrientation.AutoRotation;
-			UnityEngine.QualitySettings.vSyncCount = 0;
-			UnityEngine.Application.targetFrameRate = 60;
+			SetFPS(60);
 			GHNFIINGIGM.HKICMNAACDA_a();
 			if(localSave == null)
 			{
@@ -960,7 +959,7 @@ namespace XeApp.Game
 		public void SetFPS(int fps)
 		{
 			QualitySettings.vSyncCount = 0;
-			Application.targetFrameRate = fps;
+			Application.targetFrameRate = RuntimeSettings.CurrentSettings.ApplyFpsLimit(fps);
 		}
 
 		// // RVA: 0x9A01BC Offset: 0x9A01BC VA: 0x9A01BC
