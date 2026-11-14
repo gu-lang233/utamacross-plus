@@ -58,6 +58,8 @@ class RuntimeSettings : ScriptableObject
 				m_currentSettings.ReapeatLoginBonusEveryYear = UMO_PlayerPrefs.GetInt("ReapeatLoginBonusEveryYear", 1) == 1;
 				m_currentSettings.DisablePrismDivaUniqueCheck = UMO_PlayerPrefs.GetInt("DisablePrismDivaUniqueCheck", 0) == 1;
 				m_currentSettings.FpsLimit = UMO_PlayerPrefs.GetInt("FpsLimit", 60);
+				m_currentSettings.LoadConcurrency = UMO_PlayerPrefs.GetInt("LoadConcurrency", 6);
+				m_currentSettings.LoadMemoryBudgetMB = UMO_PlayerPrefs.GetInt("LoadMemoryBudgetMB", 256);
 
 #if (UNITY_ANDROID && !UNITY_EDITOR) || DEBUG_ANDROID_FILESYSTEM
 				m_currentSettings.DataDirectory = Application.persistentDataPath + "/data/";
@@ -100,6 +102,8 @@ class RuntimeSettings : ScriptableObject
 		UMO_PlayerPrefs.SetInt("ReapeatLoginBonusEveryYear", m_currentSettings.ReapeatLoginBonusEveryYear ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("DisablePrismDivaUniqueCheck", m_currentSettings.DisablePrismDivaUniqueCheck ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("FpsLimit", m_currentSettings.FpsLimit);
+		UMO_PlayerPrefs.SetInt("LoadConcurrency", m_currentSettings.LoadConcurrency);
+		UMO_PlayerPrefs.SetInt("LoadMemoryBudgetMB", m_currentSettings.LoadMemoryBudgetMB);
 		UMO_PlayerPrefs.Save();
 	}
 
@@ -165,6 +169,13 @@ class RuntimeSettings : ScriptableObject
 	public int FpsLimit { get; set; }
 
 	public static readonly int[] FpsLimitValues = { 30, 60, 120, 144, 240, 300 };
+
+	// 文件加载：同时在飞的请求数，以及在飞请求占用的压缩数据字节上限（MB）。
+	// 实际 RAM 峰值约为该上限的 2-3 倍（WWW 缓冲 + AssetBundle 解包副本 + 取出的资源）。
+	public int LoadConcurrency { get; set; }
+	public static readonly int[] LoadConcurrencyValues = { 1, 2, 4, 6, 8, 12, 16 };
+	public int LoadMemoryBudgetMB { get; set; }
+	public static readonly int[] LoadMemoryBudgetValues = { 64, 128, 256, 512, 1024 };
 
 	// 场景请求的帧率原本只有两档：30（菜单 / AR / Adv，省电）和 60（需要流畅的场景）。
 	// 现在选项里的值优先，场景请求值只在选项未设置时兜底。

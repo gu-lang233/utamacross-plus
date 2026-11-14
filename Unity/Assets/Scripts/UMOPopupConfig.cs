@@ -48,6 +48,20 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         {
             RuntimeSettings.CurrentSettings.FpsLimit = v;
         });
+        AddCycleButton(ref y, () => "File loader : concurrent requests : " + RuntimeSettings.CurrentSettings.LoadConcurrency, "Change", RuntimeSettings.LoadConcurrencyValues, () =>
+        {
+            return RuntimeSettings.CurrentSettings.LoadConcurrency;
+        }, (int v) =>
+        {
+            RuntimeSettings.CurrentSettings.LoadConcurrency = v;
+        });
+        AddCycleButton(ref y, () => "File loader : memory budget : " + RuntimeSettings.CurrentSettings.LoadMemoryBudgetMB + " MB", "Change", RuntimeSettings.LoadMemoryBudgetValues, () =>
+        {
+            return RuntimeSettings.CurrentSettings.LoadMemoryBudgetMB;
+        }, (int v) =>
+        {
+            RuntimeSettings.CurrentSettings.LoadMemoryBudgetMB = v;
+        });
         AddToggleButton(ref y, "Can skip unplayed song", () =>
         {
             return RuntimeSettings.CurrentSettings.CanSkipUnplayedSongs;
