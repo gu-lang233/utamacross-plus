@@ -242,7 +242,7 @@ namespace XeApp.Game
 			m_layoutObjectCache.ReleaseAll();
 			BgControl.ForceDestoryTexture();
 			sceneIconTextureCache.Terminated();
-			if(RuntimeSettings.CurrentSettings == null || !RuntimeSettings.CurrentSettings.KeepMenuIcons)
+			if(RuntimeSettings.CurrentSettings == null || !RuntimeSettings.CurrentSettings.LoadBoost)
 			{
 				menuResidentTextureCache.Terminated();
 				divaIconTextureCache.Terminated();
@@ -266,7 +266,7 @@ namespace XeApp.Game
 			gachaProductIconCache.Terminated();
 			denomIconCache.Terminated();
 			m_storyImageCache.Terminated();
-			if(RuntimeSettings.CurrentSettings == null || !RuntimeSettings.CurrentSettings.KeepMenuIcons)
+			if(RuntimeSettings.CurrentSettings == null || !RuntimeSettings.CurrentSettings.LoadBoost)
 				musicRatioTextureCache.Terminated();
 			else
 				musicRatioTextureCache.DropPendingLoads();
@@ -817,9 +817,6 @@ namespace XeApp.Game
 			//0x1423ECC
 			if (IsCacheActive)
 				yield break;
-			bool umoProfiling = RuntimeSettings.CurrentSettings != null && RuntimeSettings.CurrentSettings.LoadProfiling;
-			if(umoProfiling)
-				UnityEngine.Debug.Log("[UMO] Menu cache start t=" + Time.realtimeSinceStartup.ToString("0.00"));
 			this.StartCoroutineWatched(SceneIconCache.Initialize());
 			this.StartCoroutineWatched(DivaIconCache.EntryLoadingTexture());
 			MenuResidentTextureCache.EntryCache();
@@ -827,20 +824,12 @@ namespace XeApp.Game
 			IconDecorationCache.Reserve();
 			while (SceneIconCache.IsLoading())
 				yield return null;
-			if(umoProfiling)
-				UnityEngine.Debug.Log("[UMO] Menu cache scene icons t=" + Time.realtimeSinceStartup.ToString("0.00"));
 			while (MenuResidentTextureCache.IsLoading())
 				yield return null;
-			if(umoProfiling)
-				UnityEngine.Debug.Log("[UMO] Menu cache resident textures t=" + Time.realtimeSinceStartup.ToString("0.00"));
 			while(DivaIconCache.IsLoading())
 				yield return null;
-			if(umoProfiling)
-				UnityEngine.Debug.Log("[UMO] Menu cache diva icons t=" + Time.realtimeSinceStartup.ToString("0.00"));
 			while (!IconDecorationCache.IsReady())
 				yield return null;
-			if(umoProfiling)
-				UnityEngine.Debug.Log("[UMO] Menu cache done t=" + Time.realtimeSinceStartup.ToString("0.00"));
 			IsCacheActive = true;
 			yield break;
 		}

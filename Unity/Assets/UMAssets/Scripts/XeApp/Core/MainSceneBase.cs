@@ -16,8 +16,6 @@ namespace XeApp.Core
 		private GameObject gameManagerPrefab; // 0x10
 		private string mNextSceneName; // 0x18
 		private bool m_sceneLoadBoost;
-		private float m_enterLogAt;
-		private int m_enterFrames;
 
 		public static string prevSceneName { get { return mPrevSceneName; } } // get_prevSceneName 0x1D73458
 		public Action updateState { get; set; } // 0x14
@@ -39,8 +37,6 @@ namespace XeApp.Core
 			enableFade = true;
 			mNextSceneName = null;
 			updateState = this.UpdateEnter;
-			if(RuntimeSettings.CurrentSettings.LoadProfiling)
-				UnityEngine.Debug.Log("[UMO] Scene awake " + SceneManager.GetActiveScene().name + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 			SystemManager.Create(systemManagerPrefab);
 			GameManager.Create(gameManagerPrefab);
 			if(GetComponent<Camera>() != null)
@@ -71,18 +67,6 @@ namespace XeApp.Core
 		// // RVA: 0x1D7377C Offset: 0x1D7377C VA: 0x1D7377C Slot: 4
 		public void UpdateEnter()
 		{
-			// 场景进入阶段的每秒心跳：帧数 / 秒 能区分「按帧推进」和「真实工作量」。
-			if(RuntimeSettings.CurrentSettings.LoadProfiling)
-			{
-				m_enterFrames++;
-				if(m_enterLogAt <= 0f)
-					m_enterLogAt = Time.realtimeSinceStartup + 1f;
-				else if(Time.realtimeSinceStartup >= m_enterLogAt)
-				{
-					m_enterLogAt = Time.realtimeSinceStartup + 1f;
-					UnityEngine.Debug.Log("[UMO] Scene entering " + SceneManager.GetActiveScene().name + " frames=" + m_enterFrames + " t=" + Time.realtimeSinceStartup.ToString("F2"));
-				}
-			}
 
 			if(!DoUpdateEnter())
 				return;
@@ -93,8 +77,6 @@ namespace XeApp.Core
 				RuntimeSettings.EndLoadBoost();
 			}
 
-			if(RuntimeSettings.CurrentSettings.LoadProfiling)
-				UnityEngine.Debug.Log("[UMO] Scene ready " + SceneManager.GetActiveScene().name + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 			if(!enableFade)
 			{
 				updateState = this.UpdateMain;
@@ -113,8 +95,6 @@ namespace XeApp.Core
 				return;
 			
 			updateState = this.UpdateMain;
-			if(RuntimeSettings.CurrentSettings.LoadProfiling)
-				UnityEngine.Debug.Log("[UMO] Scene enter fade done " + SceneManager.GetActiveScene().name + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 		}
 
 		// // RVA: 0x1D73950 Offset: 0x1D73950 VA: 0x1D73950 Slot: 6
@@ -169,8 +149,6 @@ namespace XeApp.Core
 
 			asyncLoader = SceneAsyncLoader.Create(mNextSceneName);
 			updateState = this.UpdateStateLoadScene;
-			if(RuntimeSettings.CurrentSettings.LoadProfiling)
-				UnityEngine.Debug.Log("[UMO] Scene load start " + mNextSceneName + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 		}
 
 		// // RVA: 0x1D73D58 Offset: 0x1D73D58 VA: 0x1D73D58
@@ -179,8 +157,6 @@ namespace XeApp.Core
 			if(!asyncLoader.isLoaded)
 				return;
 
-			if(RuntimeSettings.CurrentSettings.LoadProfiling)
-				UnityEngine.Debug.Log("[UMO] Scene load done " + mNextSceneName + " t=" + Time.realtimeSinceStartup.ToString("F2"));
 			Destroy(asyncLoader.gameObject);
 		}
 
@@ -236,8 +212,6 @@ namespace XeApp.Core
 				m_sceneLoadBoost = true;
 				RuntimeSettings.BeginLoadBoost();
 			}
-			if(RuntimeSettings.CurrentSettings.LoadProfiling)
-				UnityEngine.Debug.Log("[UMO] Scene next " + nextSceneName + " (from " + mPrevSceneName + ") t=" + Time.realtimeSinceStartup.ToString("F2"));
 		}
 
 		// // RVA: 0x1D73F08 Offset: 0x1D73F08 VA: 0x1D73F08

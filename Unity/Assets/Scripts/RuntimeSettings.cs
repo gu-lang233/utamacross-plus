@@ -60,9 +60,7 @@ class RuntimeSettings : ScriptableObject
 				m_currentSettings.FpsLimit = UMO_PlayerPrefs.GetInt("FpsLimit", 60);
 				m_currentSettings.LoadConcurrency = UMO_PlayerPrefs.GetInt("LoadConcurrency", 6);
 				m_currentSettings.LoadMemoryBudgetMB = UMO_PlayerPrefs.GetInt("LoadMemoryBudgetMB", 256);
-				m_currentSettings.LoadProfiling = UMO_PlayerPrefs.GetInt("LoadProfiling", 0) == 1;
 				m_currentSettings.LoadBoost = UMO_PlayerPrefs.GetInt("LoadBoost", 1) == 1;
-				m_currentSettings.KeepMenuIcons = UMO_PlayerPrefs.GetInt("KeepMenuIcons", 1) == 1;
 				m_currentSettings.HighQualityRendering = UMO_PlayerPrefs.GetInt("HighQualityRendering", 1) == 1;
 				m_currentSettings.HighQualityDivaPhysics = UMO_PlayerPrefs.GetInt("HighQualityDivaPhysics", 1) == 1;
 				m_currentSettings.StageLightBoost = UMO_PlayerPrefs.GetInt("StageLightBoost", 0) == 1;
@@ -111,9 +109,7 @@ class RuntimeSettings : ScriptableObject
 		UMO_PlayerPrefs.SetInt("FpsLimit", m_currentSettings.FpsLimit);
 		UMO_PlayerPrefs.SetInt("LoadConcurrency", m_currentSettings.LoadConcurrency);
 		UMO_PlayerPrefs.SetInt("LoadMemoryBudgetMB", m_currentSettings.LoadMemoryBudgetMB);
-		UMO_PlayerPrefs.SetInt("LoadProfiling", m_currentSettings.LoadProfiling ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("LoadBoost", m_currentSettings.LoadBoost ? 1 : 0);
-		UMO_PlayerPrefs.SetInt("KeepMenuIcons", m_currentSettings.KeepMenuIcons ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("HighQualityRendering", m_currentSettings.HighQualityRendering ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("HighQualityDivaPhysics", m_currentSettings.HighQualityDivaPhysics ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("StageLightBoost", m_currentSettings.StageLightBoost ? 1 : 0);
@@ -191,17 +187,10 @@ class RuntimeSettings : ScriptableObject
 	public int LoadMemoryBudgetMB { get; set; }
 	public static readonly int[] LoadMemoryBudgetValues = { 64, 128, 256, 512, 1024 };
 
-	// 加载画像：打开后每次加载队列排空时打一行统计（请求数、字节、总耗时、IO 耗时、解密耗时）。
-	public bool LoadProfiling { get; set; }
-
 	// 加载期间临时拉高帧率：Unity 的异步操作（AssetBundle 解包、异步场景加载）跟着帧推进，
 	// 帧率上限会变成加载时间的下限。加载时临时提升帧率，让加载速度与用户设置的帧率脱钩。
 	public bool LoadBoost { get; set; }
 
-	// 菜单图标常驻：切场景时原本会把菜单的 Logo / diva 图标缓存整个释放，
-	// 下次进菜单要重新建 Material、重新上传贴图（实测约 0.6 秒）。这些贴图很小，
-	// 且取图后 bundle 已经提前卸载，保留它们不会让 bundle 内存涨上去。
-	public bool KeepMenuIcons { get; set; }
 
 	// 画质增强：提高 Unity 内置的 lodBias / 各向异性 / 抗锯齿。原版按设备档位压得很低。
 	public bool HighQualityRendering { get; set; }

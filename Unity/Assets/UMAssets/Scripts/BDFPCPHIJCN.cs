@@ -193,14 +193,7 @@ public class BDFPCPHIJCN : LBHFILLFAGA
 					{
 						Debug.LogError("decryptor is null");
 					}
-					bool umoProfile = RuntimeSettings.CurrentSettings.LoadProfiling;
-					long umoStartTicks = umoProfile ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
 					DMKAFCEJFDG_decryptor.CLNHGLGOKPF_Decrypt(data);
-					if(umoStartTicks != 0)
-					{
-						double umoMs = (System.Diagnostics.Stopwatch.GetTimestamp() - umoStartTicks) * 1000.0 / (double)System.Diagnostics.Stopwatch.Frequency;
-						XeSys.File.CriFileRequestManager.UmoLoadStats.AddDecrypt(umoMs);
-					}
 					if(!BBGDFKAPJHN(data))
 					{
 						Debug.LogError("decrypt failed");

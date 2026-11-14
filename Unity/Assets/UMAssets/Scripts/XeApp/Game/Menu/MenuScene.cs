@@ -552,16 +552,9 @@ namespace XeApp.Game.Menu
 
 		// [IteratorStateMachineAttribute] // RVA: 0x6C78AC Offset: 0x6C78AC VA: 0x6C78AC
 		// // RVA: 0xB30570 Offset: 0xB30570 VA: 0xB30570
-		private static void UmoLog(string msg)
-		{
-			if(RuntimeSettings.CurrentSettings != null && RuntimeSettings.CurrentSettings.LoadProfiling)
-				UnityEngine.Debug.Log("[UMO] Menu " + msg + " t=" + Time.realtimeSinceStartup.ToString("0.00"));
-		}
-
 		private IEnumerator InitializeCoroutine()
 		{
 			//0xB3C09C
-			UmoLog("init start");
 			m_isInitializeing = true;
 			m_isSceneEnter = true;
 			bool isWait = true;
@@ -571,11 +564,9 @@ namespace XeApp.Game.Menu
 				isWait = false;
 			}));
 			yield return this.StartCoroutineWatched(CoroutineSystemResource());
-			UmoLog("system resources done");
 
 			while(isWait)
 				yield return null;
-			UmoLog("diva ready");
 			
 			if(SystemManager.isLongScreenDevice)
 			{
@@ -605,7 +596,6 @@ namespace XeApp.Game.Menu
 			{
 				Mount(m_sceneCamebackInfo.uniqueId, m_sceneCamebackInfo.args, true, m_sceneCamebackInfo.camBackUnityScene);
 			}
-			UmoLog("init done");
 			m_isInitializeing = false;
 			m_isSceneEnter = false;
 		}

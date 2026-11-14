@@ -96,26 +96,12 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         {
             RuntimeSettings.CurrentSettings.LoadMemoryBudgetMB = v;
         });
-        AddToggleButton(ref y, L("Load profiling (log on loader drain)", "加载分析（加载完成后输出日志）"), () =>
-        {
-            return RuntimeSettings.CurrentSettings.LoadProfiling;
-        }, (bool b) =>
-        {
-            RuntimeSettings.CurrentSettings.LoadProfiling = b;
-        });
-        AddToggleButton(ref y, L("Loading boost (unlock fps while loading)", "加载加速（加载时解除帧率限制）"), () =>
+        AddToggleButton(ref y, L("Loading boost (unlock fps while loading, keep menu icons)", "加载加速（加载时解除帧率限制，跨场景保留菜单图标）"), () =>
         {
             return RuntimeSettings.CurrentSettings.LoadBoost;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.LoadBoost = b;
-        });
-        AddToggleButton(ref y, L("Keep menu icons across scenes", "跨场景保留菜单图标"), () =>
-        {
-            return RuntimeSettings.CurrentSettings.KeepMenuIcons;
-        }, (bool b) =>
-        {
-            RuntimeSettings.CurrentSettings.KeepMenuIcons = b;
         });
         // 分割线以上是本项目新增的选项，以下是原版调试选项。
         AddDivider(ref y);
