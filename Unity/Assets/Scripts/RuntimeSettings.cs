@@ -62,6 +62,7 @@ class RuntimeSettings : ScriptableObject
 				m_currentSettings.LoadMemoryBudgetMB = UMO_PlayerPrefs.GetInt("LoadMemoryBudgetMB", 256);
 				m_currentSettings.LoadProfiling = UMO_PlayerPrefs.GetInt("LoadProfiling", 0) == 1;
 				m_currentSettings.LoadBoost = UMO_PlayerPrefs.GetInt("LoadBoost", 1) == 1;
+				m_currentSettings.KeepMenuIcons = UMO_PlayerPrefs.GetInt("KeepMenuIcons", 1) == 1;
 
 #if (UNITY_ANDROID && !UNITY_EDITOR) || DEBUG_ANDROID_FILESYSTEM
 				m_currentSettings.DataDirectory = Application.persistentDataPath + "/data/";
@@ -108,6 +109,7 @@ class RuntimeSettings : ScriptableObject
 		UMO_PlayerPrefs.SetInt("LoadMemoryBudgetMB", m_currentSettings.LoadMemoryBudgetMB);
 		UMO_PlayerPrefs.SetInt("LoadProfiling", m_currentSettings.LoadProfiling ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("LoadBoost", m_currentSettings.LoadBoost ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("KeepMenuIcons", m_currentSettings.KeepMenuIcons ? 1 : 0);
 		UMO_PlayerPrefs.Save();
 	}
 
@@ -187,6 +189,11 @@ class RuntimeSettings : ScriptableObject
 	// 加载期间临时拉高帧率：Unity 的异步操作（AssetBundle 解包、异步场景加载）跟着帧推进，
 	// 帧率上限会变成加载时间的下限。加载时临时提升帧率，让加载速度与用户设置的帧率脱钩。
 	public bool LoadBoost { get; set; }
+
+	// 菜单图标常驻：切场景时原本会把菜单的 Logo / diva 图标缓存整个释放，
+	// 下次进菜单要重新建 Material、重新上传贴图（实测约 0.6 秒）。这些贴图很小，
+	// 且取图后 bundle 已经提前卸载，保留它们不会让 bundle 内存涨上去。
+	public bool KeepMenuIcons { get; set; }
 
 	private const int LoadBoostFrameRate = 300;
 	private static int s_requestedFrameRate = 60;

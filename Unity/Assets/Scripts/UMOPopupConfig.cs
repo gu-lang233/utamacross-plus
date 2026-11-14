@@ -76,6 +76,13 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         {
             RuntimeSettings.CurrentSettings.LoadBoost = b;
         });
+        AddToggleButton(ref y, "Keep menu icons across scenes", () =>
+        {
+            return RuntimeSettings.CurrentSettings.KeepMenuIcons;
+        }, (bool b) =>
+        {
+            RuntimeSettings.CurrentSettings.KeepMenuIcons = b;
+        });
 
         AddToggleButton(ref y, "Can skip unplayed song", () =>
         {

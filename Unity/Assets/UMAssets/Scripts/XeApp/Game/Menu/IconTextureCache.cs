@@ -29,6 +29,14 @@ namespace XeApp.Game.Menu
 			m_createCount = 0;
 		}
 
+		// 丢弃还在飞的加载（不释放已缓存的贴图）。切场景时若保留缓存，在途请求的
+		// AssetBundle 操作会被 UnloadAllAssetBundle 拆掉、永远等不到完成，
+		// 下次进菜单就会卡在 while(IsLoading()) 里，所以必须显式清掉。
+		public void DropPendingLoads()
+		{
+			m_loadingAssetBundle.Clear();
+		}
+
 		// // RVA: 0x13DBE18 Offset: 0x13DBE18 VA: 0x13DBE18 Slot: 4
 		public virtual void Clear()
 		{

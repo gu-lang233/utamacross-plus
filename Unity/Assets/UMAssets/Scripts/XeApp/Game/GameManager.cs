@@ -242,8 +242,17 @@ namespace XeApp.Game
 			m_layoutObjectCache.ReleaseAll();
 			BgControl.ForceDestoryTexture();
 			sceneIconTextureCache.Terminated();
-			menuResidentTextureCache.Terminated();
-			divaIconTextureCache.Terminated();
+			if(RuntimeSettings.CurrentSettings == null || !RuntimeSettings.CurrentSettings.KeepMenuIcons)
+			{
+				menuResidentTextureCache.Terminated();
+				divaIconTextureCache.Terminated();
+			}
+			else
+			{
+				// 保留贴图，但丢掉在途请求，避免下次进菜单卡在 while(IsLoading())。
+				menuResidentTextureCache.DropPendingLoads();
+				divaIconTextureCache.DropPendingLoads();
+			}
 			bgTextureCache.Terminated();
 			itemTextureCache.Terminated();
 			musicJacketTextureCache.Terminated();
@@ -257,7 +266,10 @@ namespace XeApp.Game
 			gachaProductIconCache.Terminated();
 			denomIconCache.Terminated();
 			m_storyImageCache.Terminated();
-			musicRatioTextureCache.Terminated();
+			if(RuntimeSettings.CurrentSettings == null || !RuntimeSettings.CurrentSettings.KeepMenuIcons)
+				musicRatioTextureCache.Terminated();
+			else
+				musicRatioTextureCache.DropPendingLoads();
 			m_subPlateIconCache.Terminated();
 			m_lobbyTextureCache.Terminated();
 			m_decorationItemTextureCache.Terminated();
