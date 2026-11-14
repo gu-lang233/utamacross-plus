@@ -11,48 +11,11 @@ namespace XeSys
 			Low = 1,
 		}
 		
-		private class Average
-		{
-			private int m_cnt; // 0x8
-			private int m_max; // 0xC
-			private float[] m_data; // 0x10
-			private float m_average; // 0x14
-
-			// RVA: 0x192B400 Offset: 0x192B400 VA: 0x192B400
-			public Average(int a_max)
-			{
-				m_data = new float[a_max];
-				m_cnt = 0;
-				m_max = a_max;
-				m_average = 0.0f;
-			}
-
-			//// RVA: 0x192B4EC Offset: 0x192B4EC VA: 0x192B4EC
-			public void SetData(float a_data)
-			{
-				m_data[m_cnt] = a_data;
-				m_cnt = (m_cnt + 1) % m_max;
-			}
-
-			//// RVA: 0x192B55C Offset: 0x192B55C VA: 0x192B55C
-			public float CalcAverage()
-			{
-				float sum = 0;
-				for(int i = 0; i < m_max; i++)
-				{
-					sum += m_data[i];
-				}
-				m_average = sum / m_max;
-				return m_average;
-			}
-		}
-
 		private List<BoneSpringControlPoint> controlPoints = new List<BoneSpringControlPoint>(); // 0xC
 		public Vector3 fieldForce_ = new Vector3(0, -0.98f, 0); // 0x10
 		[RangeAttribute(0, 1)] // RVA: 0x6532F4 Offset: 0x6532F4 VA: 0x6532F4
 		public float influence = 1.0f; // 0x1C
 		public float Scale = 1; // 0x20
-		private BoneSpringController.Average averageGameDeltaTime; // 0x30
 		public const int BIT_LOCK_DEFAULT = 0;
 		public const int BIT_LOCK_ANIMETION = 1;
 		private int isLockBit; // 0x34
@@ -70,28 +33,19 @@ namespace XeSys
 		[SerializeField]
 		private bool m_enable = true; // 0x48
 
-		private float gameDeltaTime { get; set; } // 0x24
 		public float fpsRate { get; private set; } // 0x28
 		public float fpsRateSq { get; private set; } // 0x2C
 
-		//// RVA: 0x192B390 Offset: 0x192B390 VA: 0x192B390
-		private void Awake()
-		{
-			averageGameDeltaTime = new Average(15);
-		}
+		// 骨骼物理固定步长：每步固定推进 1/60 秒，显示帧率只决定一帧补几步，
+		// 不再改变积分步长本身，60/120/144Hz 下头发和裙摆的表现保持一致。
+		private const float FixedStepTime = 1.0f / 60.0f;
+		private const int MaxSubSteps = 4;
+		private float simulationAccumulator; // 尚未消耗完的固定步长余量
 
 		//// RVA: 0x192B488 Offset: 0x192B488 VA: 0x192B488
 		private void Start()
 		{
 			return;
-		}
-
-		//// RVA: 0x192B48C Offset: 0x192B48C VA: 0x192B48C
-		private void Update()
-		{
-			gameDeltaTime = Time.smoothDeltaTime;
-			averageGameDeltaTime.SetData(gameDeltaTime);
-			gameDeltaTime = averageGameDeltaTime.CalcAverage();
 		}
 
 		//// RVA: 0x192B5F4 Offset: 0x192B5F4 VA: 0x192B5F4
@@ -134,7 +88,6 @@ namespace XeSys
 			{
 				m_collider[i].Initialize(this);
 			}
-			gameDeltaTime = 1.0f / Application.targetFrameRate;
 		}
 
 		//// RVA: 0x192BD68 Offset: 0x192BD68 VA: 0x192BD68
@@ -156,29 +109,46 @@ namespace XeSys
 		{
 			if(isLockBit == 0)
 			{
-				fpsRate = gameDeltaTime / (1.0f/60);
-				fpsRate = Mathf.Max(fpsRate, 1.0f);
-				fpsRateSq = fpsRate * fpsRate;
-				for(int i = 0; i < m_collider.Count; i++)
+				simulationAccumulator += Time.deltaTime;
+				int stepCount = (int)(simulationAccumulator / FixedStepTime);
+				if(stepCount <= 0)
+					return;
+				if(stepCount > MaxSubSteps)
 				{
-					m_collider[i].UpdatePosition();
+					// 卡顿或场景加载的瞬间不追债，否则一次补几十步会把头发弹飞
+					stepCount = MaxSubSteps;
+					simulationAccumulator = 0.0f;
 				}
-				for(int i = 0; i < m_collider.Count; i++)
+				else
 				{
-					m_collider[i].UpdateBoundingSphere();
+					simulationAccumulator -= stepCount * FixedStepTime;
 				}
-				for(int i = 0; i < controlPoints.Count; i++)
+				// 每个子步都按原版 60Hz 的积分语义推进（fpsRate 恒为 1）
+				fpsRate = 1.0f;
+				fpsRateSq = 1.0f;
+				for(int step = 0; step < stepCount; step++)
 				{
-					if(controlPoints[i].gameObject.activeInHierarchy)
+					for(int i = 0; i < m_collider.Count; i++)
 					{
-						controlPoints[i].UpdatePoint();
+						m_collider[i].UpdatePosition();
 					}
-				}
-				for (int i = 0; i < controlPoints.Count; i++)
-				{
-					if (controlPoints[i].gameObject.activeInHierarchy)
+					for(int i = 0; i < m_collider.Count; i++)
 					{
-						controlPoints[i].CheckCollision();
+						m_collider[i].UpdateBoundingSphere();
+					}
+					for(int i = 0; i < controlPoints.Count; i++)
+					{
+						if(controlPoints[i].gameObject.activeInHierarchy)
+						{
+							controlPoints[i].UpdatePoint();
+						}
+					}
+					for (int i = 0; i < controlPoints.Count; i++)
+					{
+						if (controlPoints[i].gameObject.activeInHierarchy)
+						{
+							controlPoints[i].CheckCollision();
+						}
 					}
 				}
 			}

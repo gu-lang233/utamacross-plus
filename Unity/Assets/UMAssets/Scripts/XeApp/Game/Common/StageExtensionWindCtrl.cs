@@ -116,7 +116,7 @@ namespace XeApp.Game.Common
 				return;
 			if(m_list_diva.Count == 0)
 				return;
-			m_frame += m_speed;
+			m_frame += m_speed * (Time.deltaTime / (1.0f / 60.0f)); // 帧率无关：按 60Hz 基准把本帧时间折算成帧数
 			if(m_interval < m_frame)
 			{
 				m_frame = 0;
