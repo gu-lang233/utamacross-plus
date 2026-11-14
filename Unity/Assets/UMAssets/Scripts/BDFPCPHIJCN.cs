@@ -52,6 +52,39 @@ public class BDFPCPHIJCN : LBHFILLFAGA
 		LGADCGFMLLD_step = 0;
 	}
 
+	// UMO: 供 BDFPCPHIJCN 包头扫描使用；返回值语义与旧的内联循环完全一致。
+	private static int UMO_FindEngineTag(byte[] data, int limit)
+	{
+		if (limit > data.Length - 5)
+			limit = data.Length - 5;
+		int pos = -1;
+		int valCnt = 0;
+		for(int i = 0; i < limit; i++)
+		{
+			if (data[i] == '2' && data[i + 1] == '0' && data[i + 2] == '1' && data[i + 3] == '8' && data[i + 4] == '.')
+			{
+				valCnt++;
+				if(valCnt == 2)
+				{
+					pos = i;
+					while(pos < data.Length && data[pos] != 0)
+						pos++;
+					if(pos >= data.Length - 1)
+					{
+						pos = -1;
+					}
+					else
+					{
+						pos++;
+						if(data[pos] != 13)
+							pos = -1;
+					}
+					break;
+				}
+			}
+		}
+		return pos;
+	}
 	private void StartReadFile(string path)
 	{
 		UMO_readDone = false;
@@ -178,26 +211,10 @@ public class BDFPCPHIJCN : LBHFILLFAGA
 				// Convert android bundle to Window / Linux bundle
 				//#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
 #if !UNITY_EDITOR && (UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX) // Load Bug with stage bundle
-				int pos = -1;
-				// search for 2018 engine tag
-				int valCnt = 0;
-				for(int i = 0; i < data.Length - 5; i++)
-				{
-					if (data[i] == '2' && data[i + 1] == '0' && data[i + 2] == '1' && data[i + 3] == '8' && data[i + 4] == '.')
-					{
-						valCnt++;
-						if(valCnt == 2)
-						{
-							pos = i;
-							for (; data[pos] != 0; pos++)
-								;
-							pos++;
-							if (data[pos] != 13)
-								pos = -1;
-							break;
-						}
-					}
-				}
+				// UMO: 引擎标签在包头，先只扫前 4KB，找不到再退回全包扫描
+				int pos = UMO_FindEngineTag(data, 4096);
+				if (pos == -1 && data.Length - 5 > 4096)
+					pos = UMO_FindEngineTag(data, data.Length - 5);
 
 				if (pos == -1)
 					UnityEngine.Debug.LogError("Asset bundle " + HHHEFALNMJO_mPath + " is not in android format");
