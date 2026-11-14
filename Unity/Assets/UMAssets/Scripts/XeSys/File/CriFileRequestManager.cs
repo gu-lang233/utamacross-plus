@@ -238,6 +238,17 @@ namespace XeSys.File
 				if(string.IsNullOrEmpty(dir))
 					return 0;
 				dir = dir.Replace('\\', '/').TrimEnd('/');
+				// 绝对路径常常挂在 persistentDataPath + "/data" 下面，而真实数据目录被
+				// RuntimeSettings 换到了别处（FileSystemProxy.ConvertPath 就是这么重定向的），
+				// 所以先照同样的方式把根前缀换成 DataDirectory 再 stat。
+				string basePath = UnityEngine.Application.persistentDataPath.Replace('\\', '/').TrimEnd('/') + "/data";
+				if(path.StartsWith(basePath))
+				{
+					string mapped = dir + path.Substring(basePath.Length);
+					fi = new System.IO.FileInfo(mapped);
+					if(fi.Exists)
+						return fi.Length;
+				}
 				fi = new System.IO.FileInfo(dir + "/" + path);
 				return fi.Exists ? fi.Length : 0;
 			}
