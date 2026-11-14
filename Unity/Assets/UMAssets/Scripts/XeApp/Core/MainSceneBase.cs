@@ -15,6 +15,7 @@ namespace XeApp.Core
 		[SerializeField]
 		private GameObject gameManagerPrefab; // 0x10
 		private string mNextSceneName; // 0x18
+		private bool m_sceneLoadBoost;
 
 		public static string prevSceneName { get { return mPrevSceneName; } } // get_prevSceneName 0x1D73458
 		public Action updateState { get; set; } // 0x14
@@ -66,8 +67,15 @@ namespace XeApp.Core
 		// // RVA: 0x1D7377C Offset: 0x1D7377C VA: 0x1D7377C Slot: 4
 		public void UpdateEnter()
 		{
+
 			if(!DoUpdateEnter())
 				return;
+
+			if(m_sceneLoadBoost)
+			{
+				m_sceneLoadBoost = false;
+				RuntimeSettings.EndLoadBoost();
+			}
 
 			if(!enableFade)
 			{
@@ -199,6 +207,11 @@ namespace XeApp.Core
 		{
 			mPrevSceneName = SceneManager.GetActiveScene().name;
 			mNextSceneName = nextSceneName;
+			if(!m_sceneLoadBoost)
+			{
+				m_sceneLoadBoost = true;
+				RuntimeSettings.BeginLoadBoost();
+			}
 		}
 
 		// // RVA: 0x1D73F08 Offset: 0x1D73F08 VA: 0x1D73F08

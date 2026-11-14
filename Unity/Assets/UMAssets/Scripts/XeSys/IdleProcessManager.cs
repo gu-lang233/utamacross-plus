@@ -185,7 +185,7 @@ namespace XeSys
 			{
 				return;
 			}
-			long ticks = 10000000 / Application.targetFrameRate;
+			long ticks = Time.deltaTime > 0.0f ? (long)(Time.deltaTime * 10000000.0f) : 10000000L / 60; // 帧预算取真实帧时长，不再假设 60fps
 			long allowedticks = 0;
 			if(!IsBurstEnable)
 			{

@@ -283,7 +283,7 @@ public class IOGKADECKOP_TitleSceneDetail
 		Vector2 screenSize;
 		if(!SystemManager.isLongScreenDevice)
 		{
-			screenSize = SystemManager.BaseScreenSize;
+			screenSize = SystemManager.UIReferenceSize;
 		}
 		else
 		{

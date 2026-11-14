@@ -57,6 +57,14 @@ class RuntimeSettings : ScriptableObject
 				m_currentSettings.EnableARDebugInfo = UMO_PlayerPrefs.GetInt("EnableARDebugInfo", 0) == 1;
 				m_currentSettings.ReapeatLoginBonusEveryYear = UMO_PlayerPrefs.GetInt("ReapeatLoginBonusEveryYear", 1) == 1;
 				m_currentSettings.DisablePrismDivaUniqueCheck = UMO_PlayerPrefs.GetInt("DisablePrismDivaUniqueCheck", 0) == 1;
+				m_currentSettings.FpsLimit = UMO_PlayerPrefs.GetInt("FpsLimit", 60);
+				m_currentSettings.LoadConcurrency = UMO_PlayerPrefs.GetInt("LoadConcurrency", 6);
+				m_currentSettings.LoadMemoryBudgetMB = UMO_PlayerPrefs.GetInt("LoadMemoryBudgetMB", 256);
+				m_currentSettings.LoadBoost = UMO_PlayerPrefs.GetInt("LoadBoost", 1) == 1;
+				m_currentSettings.HighQualityRendering = UMO_PlayerPrefs.GetInt("HighQualityRendering", 1) == 1;
+				m_currentSettings.HighQualityDivaPhysics = UMO_PlayerPrefs.GetInt("HighQualityDivaPhysics", 1) == 1;
+				m_currentSettings.StageLightBoost = UMO_PlayerPrefs.GetInt("StageLightBoost", 0) == 1;
+				m_currentSettings.HighNearClip = UMO_PlayerPrefs.GetInt("HighNearClip", 1) == 1;
 
 #if (UNITY_ANDROID && !UNITY_EDITOR) || DEBUG_ANDROID_FILESYSTEM
 				m_currentSettings.DataDirectory = Application.persistentDataPath + "/data/";
@@ -98,6 +106,14 @@ class RuntimeSettings : ScriptableObject
 		UMO_PlayerPrefs.SetInt("EnableARDebugInfo", m_currentSettings.EnableARDebugInfo ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("ReapeatLoginBonusEveryYear", m_currentSettings.ReapeatLoginBonusEveryYear ? 1 : 0);
 		UMO_PlayerPrefs.SetInt("DisablePrismDivaUniqueCheck", m_currentSettings.DisablePrismDivaUniqueCheck ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("FpsLimit", m_currentSettings.FpsLimit);
+		UMO_PlayerPrefs.SetInt("LoadConcurrency", m_currentSettings.LoadConcurrency);
+		UMO_PlayerPrefs.SetInt("LoadMemoryBudgetMB", m_currentSettings.LoadMemoryBudgetMB);
+		UMO_PlayerPrefs.SetInt("LoadBoost", m_currentSettings.LoadBoost ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("HighQualityRendering", m_currentSettings.HighQualityRendering ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("HighQualityDivaPhysics", m_currentSettings.HighQualityDivaPhysics ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("StageLightBoost", m_currentSettings.StageLightBoost ? 1 : 0);
+		UMO_PlayerPrefs.SetInt("HighNearClip", m_currentSettings.HighNearClip ? 1 : 0);
 		UMO_PlayerPrefs.Save();
 	}
 
@@ -159,6 +175,74 @@ class RuntimeSettings : ScriptableObject
 	public bool RemoveHomeBgDateLimit = false;
 	public bool DisableMaxVopFastCompletionLimit{ get; set; }
 	public bool DisableHeadRotation{ get; set; }
+
+	public int FpsLimit { get; set; }
+
+	public static readonly int[] FpsLimitValues = { 30, 60, 120, 144, 240, 300 };
+
+	// 文件加载：同时在飞的请求数，以及在飞请求占用的压缩数据字节上限（MB）。
+	// 实际 RAM 峰值约为该上限的 2-3 倍（WWW 缓冲 + AssetBundle 解包副本 + 取出的资源）。
+	public int LoadConcurrency { get; set; }
+	public static readonly int[] LoadConcurrencyValues = { 1, 2, 4, 6, 8, 12, 16 };
+	public int LoadMemoryBudgetMB { get; set; }
+	public static readonly int[] LoadMemoryBudgetValues = { 64, 128, 256, 512, 1024 };
+
+	// 加载期间临时拉高帧率：Unity 的异步操作（AssetBundle 解包、异步场景加载）跟着帧推进，
+	// 帧率上限会变成加载时间的下限。加载时临时提升帧率，让加载速度与用户设置的帧率脱钩。
+	public bool LoadBoost { get; set; }
+
+
+	// 画质增强：提高 Unity 内置的 lodBias / 各向异性 / 抗锯齿。原版按设备档位压得很低。
+	public bool HighQualityRendering { get; set; }
+
+	// Live 高质骨骼：绕过原版按玩家画质选项降级到 Low 的处理，强制 High。
+	public bool HighQualityDivaPhysics { get; set; }
+
+	// 舞台灯光增强：diva / stage 灯光颜色统一乘 1.06，画面更亮。
+	public bool StageLightBoost { get; set; }
+
+	// Live 近裁剪 0.3：把世界相机 nearClipPlane 从 0.1 提到 0.3，深度精度约 ×3。
+	public bool HighNearClip { get; set; }
+
+	private const int LoadBoostFrameRate = 300;
+	private static int s_requestedFrameRate = 60;
+	private static int s_loadBoostCount;
+
+	public static void BeginLoadBoost()
+	{
+		s_loadBoostCount++;
+		if (s_loadBoostCount == 1)
+			CurrentSettings.ApplyFpsLimitNow();
+	}
+
+	public static void EndLoadBoost()
+	{
+		if (s_loadBoostCount <= 0)
+			return;
+		s_loadBoostCount--;
+		if (s_loadBoostCount == 0)
+			CurrentSettings.ApplyFpsLimitNow();
+	}
+
+	// 场景请求的帧率原本只有两档：30（菜单 / AR / Adv，省电）和 60（需要流畅的场景）。
+	// 现在选项里的值优先，场景请求值只在选项未设置时兜底。
+	public int ApplyFpsLimit(int requested)
+	{
+		// 选项是全局帧率上限：菜单 / AR / Adv 原本请求 30fps 的也跟随设置，
+		// 否则在菜单里改这个值完全看不到效果。FpsLimit 未设置时才退回场景请求值。
+		s_requestedFrameRate = requested;
+		int fps = FpsLimit > 0 ? FpsLimit : requested;
+		if (s_loadBoostCount > 0 && LoadBoost && fps < LoadBoostFrameRate)
+			fps = LoadBoostFrameRate;
+		return fps;
+	}
+
+	// 在选项里改完立即生效（不必等切场景）。
+	public void ApplyFpsLimitNow()
+	{
+		QualitySettings.vSyncCount = 0;
+		Application.targetFrameRate = ApplyFpsLimit(s_requestedFrameRate);
+	}
 
 	public bool IsInvincibleCheat { get; set; }
 	public bool ForcePerfectNote { get; set; }

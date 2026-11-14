@@ -168,24 +168,118 @@ static class FileSystemProxy
 #endif
 			if(File.Exists(filePath))
 			{
-				string fileList = System.Text.Encoding.UTF8.GetString(System.IO.File.ReadAllBytes(filePath));
-				fileList = fileList.Replace("[[DATE]]", "0");
-				EDOHBJAPLPF_JsonData jsonData = IKPIMINCOPI_JsonMapper.PFAMKCGJKKL_ToObject(fileList);
-				EDOHBJAPLPF_JsonData fileL = jsonData["files"];
-				for (int i = 0; i < fileL.HNBFOAJIIAL_Count; i++)
+				// 启动时把 7.9MB 的 RequestGetFiles.json 解析成字典要好几秒，解析结果落盘成二进制缓存直接读回。
+				if(!TryLoadServerFileListCache(filePath, serverFileList))
 				{
-					if((i % 1000) == 0)
+					string fileList = System.Text.Encoding.UTF8.GetString(System.IO.File.ReadAllBytes(filePath));
+					// 整串替换会复制一次 7.9MB 字符串，只有真的带占位符时才做。
+					if(fileList.IndexOf("[[DATE]]", System.StringComparison.Ordinal) >= 0)
+						fileList = fileList.Replace("[[DATE]]", "0");
+					EDOHBJAPLPF_JsonData jsonData = IKPIMINCOPI_JsonMapper.PFAMKCGJKKL_ToObject(fileList);
+					EDOHBJAPLPF_JsonData fileL = jsonData["files"];
+					for (int i = 0; i < fileL.HNBFOAJIIAL_Count; i++)
 					{
-						TodoLogger.Log(TodoLogger.Filesystem, "Done file list " + i+"/"+fileL.HNBFOAJIIAL_Count);
-						yield return null;
+						if((i % 1000) == 0)
+						{
+							TodoLogger.Log(TodoLogger.Filesystem, "Done file list " + i+"/"+fileL.HNBFOAJIIAL_Count);
+							yield return null;
+						}
+						string fileName = (string)fileL[i]["file"];
+						string localName = GCGNICILKLD_AssetFileInfo.NOCCMAKNLLD.Replace(fileName, "");
+						//UnityEngine.Debug.Log("Added file " + localName + " to remote name " + fileName);
+						serverFileList.Add(localName, fileName);
 					}
-					string fileName = (string)fileL[i]["file"];
-					string localName = GCGNICILKLD_AssetFileInfo.NOCCMAKNLLD.Replace(fileName, "");
-					//UnityEngine.Debug.Log("Added file " + localName + " to remote name " + fileName);
-					serverFileList.Add(localName, fileName);
+					SaveServerFileListCache(filePath, serverFileList);
+				}
+				else
+				{
+					TodoLogger.Log(TodoLogger.Filesystem, "File list loaded from cache : " + serverFileList.Count);
 				}
 			}
 			isInitialized = true;
+		}
+	}
+
+	// 文件表二进制缓存：magic + 源文件长度 + 源文件修改时间 + 条目数，任一对不上就重建。
+	private const uint FileListCacheMagic = 0x554D4F46; // "FOMU"
+	private const int FileListCacheVersion = 1;
+
+	private static string GetFileListCachePath()
+	{
+		return Path.Combine(Application.persistentDataPath, "filelist.cache");
+	}
+
+	private static bool TryLoadServerFileListCache(string sourcePath, Dictionary<string, string> target)
+	{
+		string cachePath = GetFileListCachePath();
+		try
+		{
+			if(!File.Exists(cachePath))
+				return false;
+			FileInfo source = new FileInfo(sourcePath);
+			if(!source.Exists)
+				return false;
+			long length = source.Length;
+			long ticks = source.LastWriteTimeUtc.Ticks;
+			using (BinaryReader reader = new BinaryReader(File.OpenRead(cachePath), System.Text.Encoding.UTF8))
+			{
+				if(reader.ReadUInt32() != FileListCacheMagic)
+					return false;
+				if(reader.ReadInt32() != FileListCacheVersion)
+					return false;
+				if(reader.ReadInt64() != length)
+					return false;
+				if(reader.ReadInt64() != ticks)
+					return false;
+				int count = reader.ReadInt32();
+				for(int i = 0; i < count; i++)
+				{
+					string key = reader.ReadString();
+					string value = reader.ReadString();
+					target[key] = value;
+				}
+			}
+			return true;
+		}
+		catch(System.Exception e)
+		{
+			TodoLogger.LogError(TodoLogger.Filesystem, "File list cache load failed, rebuilding : " + e.Message);
+			try { File.Delete(cachePath); } catch(System.Exception) { }
+			target.Clear();
+			return false;
+		}
+	}
+
+	private static void SaveServerFileListCache(string sourcePath, Dictionary<string, string> source)
+	{
+		string cachePath = GetFileListCachePath();
+		string tmpPath = cachePath + ".tmp";
+		try
+		{
+			FileInfo info = new FileInfo(sourcePath);
+			if(!info.Exists)
+				return;
+			using (BinaryWriter writer = new BinaryWriter(File.Create(tmpPath), System.Text.Encoding.UTF8))
+			{
+				writer.Write(FileListCacheMagic);
+				writer.Write(FileListCacheVersion);
+				writer.Write(info.Length);
+				writer.Write(info.LastWriteTimeUtc.Ticks);
+				writer.Write(source.Count);
+				foreach(KeyValuePair<string, string> pair in source)
+				{
+					writer.Write(pair.Key);
+					writer.Write(pair.Value);
+				}
+			}
+			if(File.Exists(cachePath))
+				File.Delete(cachePath);
+			File.Move(tmpPath, cachePath);
+		}
+		catch(System.Exception e)
+		{
+			TodoLogger.LogError(TodoLogger.Filesystem, "File list cache save failed : " + e.Message);
+			try { if(File.Exists(tmpPath)) File.Delete(tmpPath); } catch(System.Exception) { }
 		}
 	}
 

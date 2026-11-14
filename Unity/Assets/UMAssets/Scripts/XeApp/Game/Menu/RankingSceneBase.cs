@@ -15,14 +15,16 @@ namespace XeApp.Game.Menu
 		{
 			private int waitFrame; // 0x8
 			private int startFrame; // 0xC
+			private float startTime; // 同时按 60Hz 折算最短等待时间，避免高帧率下等待被压缩
 
-			public override bool keepWaiting { get { return Time.frameCount <= waitFrame + startFrame; } } // 0xCF7CD8
+			public override bool keepWaiting { get { return Time.frameCount <= waitFrame + startFrame || Time.unscaledTime < startTime + waitFrame * (1.0f / 60.0f); } } // 0xCF7CD8
 
 			// RVA: 0xCF4614 Offset: 0xCF4614 VA: 0xCF4614
 			public WaitForFrame(int waitFrame)
 			{
 				this.waitFrame = waitFrame;
 				this.startFrame = Time.frameCount;
+				this.startTime = Time.unscaledTime;
 			}
 
 			//// RVA: 0xCF7C1C Offset: 0xCF7C1C VA: 0xCF7C1C
@@ -30,6 +32,7 @@ namespace XeApp.Game.Menu
 			{
 				this.waitFrame = waitFrame;
 				startFrame = Time.frameCount;
+				startTime = Time.unscaledTime;
 			}
 		}
 		

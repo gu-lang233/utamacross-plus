@@ -348,7 +348,7 @@ namespace XeApp.Game.MiniGame
 			m_invincibleRender = GetComponentsInChildren<SpriteRenderer>();
 			m_playerHalfWidth = 2 * m_playerRenderer.sprite.rect.size.x * 0.5f;
 			m_playerHalfHeight = 2 * m_playerRenderer.sprite.rect.size.y * 0.5f;
-			m_blinkingTimeMax = 1.0f / Application.targetFrameRate * 5;
+			m_blinkingTimeMax = 5.0f / 60.0f;
 			m_animSpeed = m_animator.speed;
 		}
 

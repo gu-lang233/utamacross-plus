@@ -152,7 +152,7 @@ namespace XeApp.Game.Common
 		private IEnumerator PollingCheckBackCoroutine()
 		{
 			//0xD34E48
-			m_yielder = new WaitForSeconds(1.0f / Application.targetFrameRate * 10);
+			m_yielder = new WaitForSeconds(10.0f / 60.0f);
 			yield return m_yielder;
 			CheckCanGoBack();
 		}

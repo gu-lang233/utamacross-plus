@@ -242,8 +242,17 @@ namespace XeApp.Game
 			m_layoutObjectCache.ReleaseAll();
 			BgControl.ForceDestoryTexture();
 			sceneIconTextureCache.Terminated();
-			menuResidentTextureCache.Terminated();
-			divaIconTextureCache.Terminated();
+			if(RuntimeSettings.CurrentSettings == null || !RuntimeSettings.CurrentSettings.LoadBoost)
+			{
+				menuResidentTextureCache.Terminated();
+				divaIconTextureCache.Terminated();
+			}
+			else
+			{
+				// 保留贴图，但丢掉在途请求，避免下次进菜单卡在 while(IsLoading())。
+				menuResidentTextureCache.DropPendingLoads();
+				divaIconTextureCache.DropPendingLoads();
+			}
 			bgTextureCache.Terminated();
 			itemTextureCache.Terminated();
 			musicJacketTextureCache.Terminated();
@@ -257,7 +266,10 @@ namespace XeApp.Game
 			gachaProductIconCache.Terminated();
 			denomIconCache.Terminated();
 			m_storyImageCache.Terminated();
-			musicRatioTextureCache.Terminated();
+			if(RuntimeSettings.CurrentSettings == null || !RuntimeSettings.CurrentSettings.LoadBoost)
+				musicRatioTextureCache.Terminated();
+			else
+				musicRatioTextureCache.DropPendingLoads();
 			m_subPlateIconCache.Terminated();
 			m_lobbyTextureCache.Terminated();
 			m_decorationItemTextureCache.Terminated();
@@ -595,8 +607,7 @@ namespace XeApp.Game
 			UnityEngine.Screen.autorotateToPortrait = false;
 			UnityEngine.Screen.autorotateToPortraitUpsideDown = false;
 			UnityEngine.Screen.orientation = ScreenOrientation.AutoRotation;
-			UnityEngine.QualitySettings.vSyncCount = 0;
-			UnityEngine.Application.targetFrameRate = 60;
+			SetFPS(60);
 			GHNFIINGIGM.HKICMNAACDA_a();
 			if(localSave == null)
 			{
@@ -716,14 +727,14 @@ namespace XeApp.Game
 				if(!SystemManager.isLongScreenDevice)
 				{
 					Debug.Log("SetupResolution:AppEnv");
-					baseWidth = 1184;
-					baseHeight = 792;
+					baseWidth = SystemManager.UIReferenceSize.x;
+					baseHeight = SystemManager.UIReferenceSize.y;
 				}
 				else
 				{
 					Debug.Log("SetupResolution:AppEnv");
-					baseWidth = 1184;
-					baseHeight = 666;
+					baseWidth = SystemManager.LongUIReferenceSize.x;
+					baseHeight = SystemManager.LongUIReferenceSize.y;
 				}
 			}
 			else
@@ -884,7 +895,8 @@ namespace XeApp.Game
 			float r = Mathf.Min(d0, 1);
 			float width = Mathf.RoundToInt(sX * r);
 			float height = Mathf.RoundToInt(nativeY * r);
-			SystemManager.longScreenReferenceResolution = new Vector2(sX * r2, nativeY * r2);
+			// UMO: UI 参考分辨率固定为设计值，不再跟随渲染分辨率。
+			SystemManager.longScreenReferenceResolution = SystemManager.isLongScreenDevice ? SystemManager.LongUIReferenceSize : SystemManager.UIReferenceSize;
 			if (SystemManager.isLongScreenDevice)
 				width = nativeX * height / nativeY;
 			ResolutionWidth = SystemManager.NativeScreenSize.x;
@@ -894,9 +906,10 @@ namespace XeApp.Game
 			obj[1] = width;
 			obj[2] = ",";
 			obj[3] = height;
-			obj[4] = ") start";
+			obj[4] = ") start uiRef=" + SystemManager.longScreenReferenceResolution + " r2=" + r2;
 			Debug.Log(string.Concat(obj));
-			Screen.SetResolution(Mathf.RoundToInt(width), Mathf.RoundToInt(height), true);
+			// UMO: 渲染按设备原生分辨率，逻辑分辨率（AppResolutionWidth/Height）保持原值。
+			Screen.SetResolution(Mathf.RoundToInt(nativeX), Mathf.RoundToInt(nativeY), true);
 			obj = new object[5];
 			obj[0] = "Screen.SetResolution(";
 			obj[1] = width;
@@ -960,7 +973,7 @@ namespace XeApp.Game
 		public void SetFPS(int fps)
 		{
 			QualitySettings.vSyncCount = 0;
-			Application.targetFrameRate = fps;
+			Application.targetFrameRate = RuntimeSettings.CurrentSettings.ApplyFpsLimit(fps);
 		}
 
 		// // RVA: 0x9A01BC Offset: 0x9A01BC VA: 0x9A01BC
@@ -1005,7 +1018,7 @@ namespace XeApp.Game
 			fadeCanvas.planeDistance = 5.0f;
 			CanvasScaler fcs = fade.AddComponent<CanvasScaler>();
 			fcs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-			fcs.referenceResolution = SystemManager.BaseScreenSize;
+			fcs.referenceResolution = SystemManager.UIReferenceSize;
 			fcs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 			fcs.referencePixelsPerUnit = 100;
 			GraphicRaycaster gr = fade.AddComponent<GraphicRaycaster>();
@@ -1043,13 +1056,13 @@ namespace XeApp.Game
 			popupCanvas.sortingLayerName = "SystemUI";
 			popupCanvas.planeDistance = 5;
 
-			rt.sizeDelta = SystemManager.BaseScreenSize;
-			le.minWidth = SystemManager.BaseScreenSize.x;
-			le.minHeight = SystemManager.BaseScreenSize.y;
+			rt.sizeDelta = SystemManager.UIReferenceSize;
+			le.minWidth = SystemManager.UIReferenceSize.x;
+			le.minHeight = SystemManager.UIReferenceSize.y;
 
-			pcs.referenceResolution = SystemManager.BaseScreenSize;
+			pcs.referenceResolution = SystemManager.UIReferenceSize;
 			pcs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-			pcs.referenceResolution = SystemManager.BaseScreenSize;
+			pcs.referenceResolution = SystemManager.UIReferenceSize;
 			pcs.screenMatchMode = CanvasScaler.ScreenMatchMode.Shrink;
 			pcs.referencePixelsPerUnit = 100;
 
@@ -1076,11 +1089,11 @@ namespace XeApp.Game
 			rt = root.AddComponent<RectTransform>();
 			rt.SetParent(systemLayoutCanvas.transform,false);
 			cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-			cs.referenceResolution = SystemManager.BaseScreenSize;
+			cs.referenceResolution = SystemManager.UIReferenceSize;
 			cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 			cs.referencePixelsPerUnit = 100;
-			le.minWidth = SystemManager.BaseScreenSize.x;
-			le.minHeight = SystemManager.BaseScreenSize.y;
+			le.minWidth = SystemManager.UIReferenceSize.x;
+			le.minHeight = SystemManager.UIReferenceSize.y;
 			gr = canvasSystemGo.AddComponent<GraphicRaycaster>();
 			gr.ignoreReversedGraphics = true;
 			gr.blockingObjects = 0;
