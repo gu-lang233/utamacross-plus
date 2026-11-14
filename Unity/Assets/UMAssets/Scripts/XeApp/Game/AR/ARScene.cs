@@ -106,7 +106,7 @@ namespace XeApp.Game.AR
             else
             {
                 revertScreenOrientation();
-                GameManager.Instance.SetSystemCanvasResolution(SystemManager.BaseScreenSize);
+                GameManager.Instance.SetSystemCanvasResolution(SystemManager.UIReferenceSize);
                 GameManager.Instance.LetterBox.SetVisible(true);
                 GameManager.Instance.SetFPS(30);
                 return base.DoUpdateLeave();
@@ -132,7 +132,7 @@ namespace XeApp.Game.AR
         protected override void DoOnApplicationQuit()
         {
             revertScreenOrientation();
-            GameManager.Instance.SetSystemCanvasResolution(SystemManager.BaseScreenSize);
+            GameManager.Instance.SetSystemCanvasResolution(SystemManager.UIReferenceSize);
         }
 
         // // RVA: 0x11EAE4C Offset: 0x11EAE4C VA: 0x11EAE4C

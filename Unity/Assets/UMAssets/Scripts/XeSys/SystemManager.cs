@@ -46,6 +46,9 @@ namespace XeSys
 		public static Vector2 ScreenHalfSize { get; set; } // 0x14
 		public static float ScreenAspect { get; set; } // 0x1C
 		public static Vector2 BaseScreenSize { get; set; } // 0x20
+		// UMO: UI 参考分辨率与渲染分辨率解耦；渲染提分辨率时 UI 仍按设计值缩放。
+		public static Vector2 UIReferenceSize { get; set; }
+		public static Vector2 LongUIReferenceSize { get; set; }
 		public static Vector2 BaseScreenHalfSize { get; set; } // 0x28
 		public static float BaseAspect { get; set; } // 0x30
 		public static Vector2 AdjustScale { get; set; } // 0x34
@@ -102,6 +105,8 @@ namespace XeSys
 			rawSafeAreaRect = XeSafeArea.GetScreenArea();
 			rawScreenAreaRect = XeSafeArea.GetScreenArea();
 			BaseScreenSize = new Vector2(1184, 792);
+			UIReferenceSize = new Vector2(1184, 792);
+			LongUIReferenceSize = new Vector2(1184, 666);
 
 			isForceWideScreen = UMO_PlayerPrefs.GetInt("forceWideScreen", 1) == 1;
 			
