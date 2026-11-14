@@ -29,6 +29,10 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
     [SerializeField]
     private GameObject ButtonPrefab;
 
+    // 汉化：界面语言为中文时显示中文，其余语言保持英文。
+    private static bool UseChinese { get { return UMOLanguageUtil.IsChineseLanguage(); } }
+    private static string L(string en, string zh) { return UseChinese ? zh : en; }
+
     public void Initialize(PopupSetting setting, Vector2 size, PopupWindowControl control)
     {
         Parent = setting.m_parent;
@@ -42,7 +46,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
 
         float y = -10;
 
-        AddToggleButton(ref y, "Graphics : high quality rendering", () =>
+        AddToggleButton(ref y, L("Graphics : high quality rendering", "画质：高质量渲染"), () =>
         {
             return RuntimeSettings.CurrentSettings.HighQualityRendering;
         }, (bool b) =>
@@ -50,63 +54,63 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.HighQualityRendering = b;
             XeApp.Core.AppQualitySetting.ApplyVisualEnhancements();
         });
-        AddToggleButton(ref y, "Graphics : force high quality diva physics", () =>
+        AddToggleButton(ref y, L("Graphics : force high quality diva physics", "画质：强制高质量 Diva 物理"), () =>
         {
             return RuntimeSettings.CurrentSettings.HighQualityDivaPhysics;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.HighQualityDivaPhysics = b;
         });
-        AddToggleButton(ref y, "Graphics : stage light boost", () =>
+        AddToggleButton(ref y, L("Graphics : stage light boost", "画质：舞台灯光增强"), () =>
         {
             return RuntimeSettings.CurrentSettings.StageLightBoost;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.StageLightBoost = b;
         });
-        AddToggleButton(ref y, "Graphics : live near clip 0.3", () =>
+        AddToggleButton(ref y, L("Graphics : live near clip 0.3", "画质：Live 近裁剪 0.3"), () =>
         {
             return RuntimeSettings.CurrentSettings.HighNearClip;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.HighNearClip = b;
         });
-        AddCycleButton(ref y, () => "Frame rate limit : " + RuntimeSettings.CurrentSettings.FpsLimit + " fps", "Change", RuntimeSettings.FpsLimitValues, () =>
+        AddCycleButton(ref y, () => L("Frame rate limit : ", "帧率上限：") + RuntimeSettings.CurrentSettings.FpsLimit + " fps", L("Change", "更改"), RuntimeSettings.FpsLimitValues, () =>
         {
             return RuntimeSettings.CurrentSettings.FpsLimit;
         }, (int v) =>
         {
             RuntimeSettings.CurrentSettings.FpsLimit = v;
         });
-        AddCycleButton(ref y, () => "File loader : concurrent requests : " + RuntimeSettings.CurrentSettings.LoadConcurrency, "Change", RuntimeSettings.LoadConcurrencyValues, () =>
+        AddCycleButton(ref y, () => L("File loader : concurrent requests : ", "文件加载：并发请求数：") + RuntimeSettings.CurrentSettings.LoadConcurrency, L("Change", "更改"), RuntimeSettings.LoadConcurrencyValues, () =>
         {
             return RuntimeSettings.CurrentSettings.LoadConcurrency;
         }, (int v) =>
         {
             RuntimeSettings.CurrentSettings.LoadConcurrency = v;
         });
-        AddCycleButton(ref y, () => "File loader : memory budget : " + RuntimeSettings.CurrentSettings.LoadMemoryBudgetMB + " MB", "Change", RuntimeSettings.LoadMemoryBudgetValues, () =>
+        AddCycleButton(ref y, () => L("File loader : memory budget : ", "文件加载：内存预算：") + RuntimeSettings.CurrentSettings.LoadMemoryBudgetMB + " MB", L("Change", "更改"), RuntimeSettings.LoadMemoryBudgetValues, () =>
         {
             return RuntimeSettings.CurrentSettings.LoadMemoryBudgetMB;
         }, (int v) =>
         {
             RuntimeSettings.CurrentSettings.LoadMemoryBudgetMB = v;
         });
-        AddToggleButton(ref y, "Load profiling (log on loader drain)", () =>
+        AddToggleButton(ref y, L("Load profiling (log on loader drain)", "加载分析（加载完成后输出日志）"), () =>
         {
             return RuntimeSettings.CurrentSettings.LoadProfiling;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.LoadProfiling = b;
         });
-        AddToggleButton(ref y, "Loading boost (unlock fps while loading)", () =>
+        AddToggleButton(ref y, L("Loading boost (unlock fps while loading)", "加载加速（加载时解除帧率限制）"), () =>
         {
             return RuntimeSettings.CurrentSettings.LoadBoost;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.LoadBoost = b;
         });
-        AddToggleButton(ref y, "Keep menu icons across scenes", () =>
+        AddToggleButton(ref y, L("Keep menu icons across scenes", "跨场景保留菜单图标"), () =>
         {
             return RuntimeSettings.CurrentSettings.KeepMenuIcons;
         }, (bool b) =>
@@ -116,7 +120,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         // 分割线以上是本项目新增的选项，以下是原版调试选项。
         AddDivider(ref y);
 
-        AddToggleButton(ref y, "Can skip unplayed song", () =>
+        AddToggleButton(ref y, L("Can skip unplayed song", "允许跳过未游玩歌曲"), () =>
         {
             return RuntimeSettings.CurrentSettings.CanSkipUnplayedSongs;
         }, (bool b) =>
@@ -124,7 +128,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.CanSkipUnplayedSongs = b;
         });
         
-        AddToggleButton(ref y, "Live : Invincible mode", () =>
+        AddToggleButton(ref y, L("Live : Invincible mode", "Live：无敌模式"), () =>
         {
             return RuntimeSettings.CurrentSettings.IsInvincibleCheat;
         }, (bool b) =>
@@ -132,7 +136,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.IsInvincibleCheat = b;
         });
         
-        AddToggleButton(ref y, "Live : Force perfect", () =>
+        AddToggleButton(ref y, L("Live : Force perfect", "Live：强制 Perfect"), () =>
         {
             return RuntimeSettings.CurrentSettings.ForcePerfectNote;
         }, (bool b) =>
@@ -140,7 +144,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.ForcePerfectNote = b;
         });
         
-        AddToggleButton(ref y, "Live : Disable prism diva unique check", () =>
+        AddToggleButton(ref y, L("Live : Disable prism diva unique check", "Live：禁用 Prism Diva 唯一性检查"), () =>
         {
             return RuntimeSettings.CurrentSettings.DisablePrismDivaUniqueCheck;
         }, (bool b) =>
@@ -148,7 +152,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.DisablePrismDivaUniqueCheck = b;
         });
         
-        AddToggleButton(ref y, "SLive : Disable note sound", () =>
+        AddToggleButton(ref y, L("SLive : Disable note sound", "SLive：关闭音符音效"), () =>
         {
             return RuntimeSettings.CurrentSettings.DisableNoteSound;
         }, (bool b) =>
@@ -156,7 +160,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.DisableNoteSound = b;
         });
         
-        AddToggleButton(ref y, "SLive : Disable watermark", () =>
+        AddToggleButton(ref y, L("SLive : Disable watermark", "SLive：关闭水印"), () =>
         {
             return RuntimeSettings.CurrentSettings.DisableWatermark;
         }, (bool b) =>
@@ -164,21 +168,21 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.DisableWatermark = b;
         });
         
-        AddToggleButton(ref y, "April fool minigame : Autoplay", () =>
+        AddToggleButton(ref y, L("April fool minigame : Autoplay", "愚人节小游戏：自动游玩"), () =>
         {
             return RuntimeSettings.CurrentSettings.MinigameAutoPlay;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.MinigameAutoPlay = b;
         });
-        AddToggleButton(ref y, "Shop : Unloc max buy limit", () =>
+        AddToggleButton(ref y, L("Shop : Unloc max buy limit", "商店：解除购买上限"), () =>
         {
             return RuntimeSettings.CurrentSettings.RemoveShopLimit;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.RemoveShopLimit = b;
         });
-        AddToggleButton(ref y, "Shop : Remove crystal limit", () =>
+        AddToggleButton(ref y, L("Shop : Remove crystal limit", "商店：解除水晶限制"), () =>
         {
             return RuntimeSettings.CurrentSettings.RemoveCrystalLimit;
         }, (bool b) =>
@@ -186,7 +190,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.RemoveCrystalLimit = b;
         });
 
-        AddToggleButton(ref y, "VOP : Remove max fast completion limit", () =>
+        AddToggleButton(ref y, L("VOP : Remove max fast completion limit", "VOP：解除最快通关限制"), () =>
         {
             return RuntimeSettings.CurrentSettings.DisableMaxVopFastCompletionLimit;
         }, (bool b) =>
@@ -194,7 +198,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.DisableMaxVopFastCompletionLimit = b;
         });
         
-        AddToggleButton(ref y, "Diva : Disable head rotation in costume viewer", () =>
+        AddToggleButton(ref y, L("Diva : Disable head rotation in costume viewer", "Diva：服装查看器禁用头部旋转"), () =>
         {
             return RuntimeSettings.CurrentSettings.DisableHeadRotation;
         }, (bool b) =>
@@ -202,7 +206,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.DisableHeadRotation = b;
         });
         
-        Add3ChoicePrefab(ref y, "Music name display type", new string[] { "Kanji", "Romaji", "Translated" }, () =>
+        Add3ChoicePrefab(ref y, L("Music name display type", "歌名显示方式"), new string[] { L("Kanji", "汉字"), L("Romaji", "罗马音"), L("Translated", "译文") }, () =>
         {
             return RuntimeSettings.CurrentSettings.MusicFirstDisplayType;
         }, (int b) =>
@@ -210,7 +214,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.MusicFirstDisplayType = b;
         });
         
-        AddToggleButton(ref y, "Enable second music name display", () =>
+        AddToggleButton(ref y, L("Enable second music name display", "启用第二歌名显示"), () =>
         {
             return RuntimeSettings.CurrentSettings.EnableMusicSecondDisplay;
         }, (bool b) =>
@@ -218,7 +222,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.EnableMusicSecondDisplay = b;
         });
         
-        Add3ChoicePrefab(ref y, "Second music name display type", new string[] { "Kanji", "Romaji", "Translated" }, () =>
+        Add3ChoicePrefab(ref y, L("Second music name display type", "第二歌名显示方式"), new string[] { L("Kanji", "汉字"), L("Romaji", "罗马音"), L("Translated", "译文") }, () =>
         {
             return RuntimeSettings.CurrentSettings.MusicSecondDisplayType;
         }, (int b) =>
@@ -226,7 +230,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.MusicSecondDisplayType = b;
         });
         
-        AddToggleButton(ref y, "Enable third music name display", () =>
+        AddToggleButton(ref y, L("Enable third music name display", "启用第三歌名显示"), () =>
         {
             return RuntimeSettings.CurrentSettings.EnableMusicThirdDisplay;
         }, (bool b) =>
@@ -234,7 +238,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.EnableMusicThirdDisplay = b;
         });
         
-        Add3ChoicePrefab(ref y, "Third music name display type", new string[] { "Kanji", "Romaji", "Translated" }, () =>
+        Add3ChoicePrefab(ref y, L("Third music name display type", "第三歌名显示方式"), new string[] { L("Kanji", "汉字"), L("Romaji", "罗马音"), L("Translated", "译文") }, () =>
         {
             return RuntimeSettings.CurrentSettings.MusicThirdDisplayType;
         }, (int b) =>
@@ -242,7 +246,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.MusicThirdDisplayType = b;
         });
         
-        AddToggleButton(ref y, "Data : Force integrity check on next launch", () =>
+        AddToggleButton(ref y, L("Data : Force integrity check on next launch", "数据：下次启动强制完整性检查"), () =>
         {
             return KEHOJEJMGLJ_NetInstallManager.FJDOHLADGFI;
         }, (bool b) =>
@@ -250,7 +254,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             KEHOJEJMGLJ_NetInstallManager.FJDOHLADGFI = b;
         });
 
-        AddToggleButton(ref y, "Login Bonus : Repeat every year", () =>
+        AddToggleButton(ref y, L("Login Bonus : Repeat every year", "登录奖励：每年重复"), () =>
         {
             return RuntimeSettings.CurrentSettings.ReapeatLoginBonusEveryYear;
         }, (bool b) =>
@@ -258,7 +262,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.ReapeatLoginBonusEveryYear = b;
         });
         
-        AddToggleButton(ref y, "Debug : Display item id in name", () =>
+        AddToggleButton(ref y, L("Debug : Display item id in name", "调试：在名字中显示物品 ID"), () =>
         {
             return RuntimeSettings.CurrentSettings.DisplayIdInName;
         }, (bool b) =>
@@ -266,7 +270,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.DisplayIdInName = b;
         });
         
-        AddToggleButton(ref y, "Debug : Enable info log", () =>
+        AddToggleButton(ref y, L("Debug : Enable info log", "调试：启用信息日志"), () =>
         {
             return RuntimeSettings.CurrentSettings.EnableInfoLog;
         }, (bool b) =>
@@ -274,14 +278,14 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.EnableInfoLog = b;
         });
         
-        AddToggleButton(ref y, "Debug : Enable error log", () =>
+        AddToggleButton(ref y, L("Debug : Enable error log", "调试：启用错误日志"), () =>
         {
             return RuntimeSettings.CurrentSettings.EnableErrorLog;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.EnableErrorLog = b;
         });
-        AddButton(ref y, "Debug : Save previous session log file", "Download", () =>
+        AddButton(ref y, L("Debug : Save previous session log file", "调试：保存上次会话日志"), L("Download", "下载"), () =>
         {
             #if UNITY_ANDROID
             AndroidUtils.OnShare2(Application.persistentDataPath + "/Log_prev.txt", "Download log", "", "application/octet-stream");
@@ -289,42 +293,42 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             Application.OpenURL(Application.persistentDataPath);
             #endif
         });
-        AddToggleButton(ref y, "Debug : Dump string used info in log (for translation)", () =>
+        AddToggleButton(ref y, L("Debug : Dump string used info in log (for translation)", "调试：把用到的文本写进日志（翻译用）"), () =>
         {
             return RuntimeSettings.CurrentSettings.DumpStringUsed;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.DumpStringUsed = b;
         });
-        AddToggleButton(ref y, "Debug : Show string key instead of real text (for translation)", () =>
+        AddToggleButton(ref y, L("Debug : Show string key instead of real text (for translation)", "调试：显示文本 key 而非正文（翻译用）"), () =>
         {
             return RuntimeSettings.CurrentSettings.ShowStringUsed;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.ShowStringUsed = b;
         });
-        AddToggleButton(ref y, "Debug : Use local translation file", () =>
+        AddToggleButton(ref y, L("Debug : Use local translation file", "调试：使用本地翻译文件"), () =>
         {
             return RuntimeSettings.CurrentSettings.UseTmpLocalizationFiles;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.UseTmpLocalizationFiles = b;
         });
-        AddToggleButton(ref y, "Debug : Normal Priority for Worker Thread\n(Require game restart)", () =>
+        AddToggleButton(ref y, L("Debug : Normal Priority for Worker Thread\n(Require game restart)", "调试：工作线程普通优先级\n（需重启游戏）"), () =>
         {
             return RuntimeSettings.CurrentSettings.WorkerThreadPriorityNormal;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.WorkerThreadPriorityNormal = b;
         });
-        AddToggleButton(ref y, "Debug : Use Coroutine for Worker Thread\n(Require game restart)", () =>
+        AddToggleButton(ref y, L("Debug : Use Coroutine for Worker Thread\n(Require game restart)", "调试：工作线程改用协程\n（需重启游戏）"), () =>
         {
             return RuntimeSettings.CurrentSettings.WorkerThreadUseCoroutine;
         }, (bool b) =>
         {
             RuntimeSettings.CurrentSettings.WorkerThreadUseCoroutine = b;
         });
-        AddToggleButton(ref y, "Debug : Use chinese font", () =>
+        AddToggleButton(ref y, L("Debug : Use chinese font", "调试：使用中文字体"), () =>
         {
             return RuntimeSettings.CurrentSettings.UseChineseFont;
         }, (bool b) =>
@@ -332,7 +336,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
             RuntimeSettings.CurrentSettings.UseChineseFont = b;
         });
         
-        AddToggleButton(ref y, "Debug : Enable AR Debug info", () =>
+        AddToggleButton(ref y, L("Debug : Enable AR Debug info", "调试：启用 AR 调试信息"), () =>
         {
             return RuntimeSettings.CurrentSettings.EnableARDebugInfo;
         }, (bool b) =>
@@ -341,7 +345,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         });
         
         #if UNITY_ANDROID
-        AddToggleButton(ref y, "Debug : Disable Cryware low latency", () =>
+        AddToggleButton(ref y, L("Debug : Disable Cryware low latency", "调试：关闭 CriWare 低延迟"), () =>
         {
             return RuntimeSettings.CurrentSettings.DisableCrywareLowLatency;
         }, (bool b) =>
@@ -350,7 +354,7 @@ public class UMOPopupConfig : UIBehaviour, IPopupContent
         });
         #endif
         #if UNITY_EDITOR
-        AddToggleButton(ref y, "Use touch screen", () =>
+        AddToggleButton(ref y, L("Use touch screen", "使用触摸屏"), () =>
         {
             return RuntimeSettings.CurrentSettings.UseTouchScreen;
         }, (bool b) =>
