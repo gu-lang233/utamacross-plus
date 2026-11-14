@@ -815,10 +815,16 @@ namespace XeApp.Game
 			IconDecorationCache.Reserve();
 			while (SceneIconCache.IsLoading())
 				yield return null;
+			if(umoProfiling)
+				UnityEngine.Debug.Log("[UMO] Menu cache scene icons t=" + Time.realtimeSinceStartup.ToString("0.00"));
 			while (MenuResidentTextureCache.IsLoading())
 				yield return null;
+			if(umoProfiling)
+				UnityEngine.Debug.Log("[UMO] Menu cache resident textures t=" + Time.realtimeSinceStartup.ToString("0.00"));
 			while(DivaIconCache.IsLoading())
 				yield return null;
+			if(umoProfiling)
+				UnityEngine.Debug.Log("[UMO] Menu cache diva icons t=" + Time.realtimeSinceStartup.ToString("0.00"));
 			while (!IconDecorationCache.IsReady())
 				yield return null;
 			if(umoProfiling)
