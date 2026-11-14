@@ -1,6 +1,6 @@
 # UtaMacross Offline Plus (UMO+)
 
-基于 UtaMacross Offline (UMO) 1.1.17 的增强分支。
+基于 [UtaMacross Offline (UMO)](https://github.com/Xele02/UMO) 1.1.17 的增强分支。
 本 README 只记录**相对原版新增和修改的内容**。入口：标题画面右上角手柄图标 → UMO 设置弹窗；选项在 **UMO > Options**。
 
 当前版本：1.1.17
